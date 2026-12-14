@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="TANTANOES Monogram">
+  <!-- Sculpted Black Couture Crest -->
+  <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116"/>
+  <!-- Soft Lavender Atelier Inner Frame -->
+  <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7"/>
+  <!-- Minimal Couture Diamond Motif -->
+  <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.14" stroke="#B9A6DC" stroke-width="1.2"/>
+  <!-- Bold Architectural T Wordmark Symbol -->
+  <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+  <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+  <!-- Subtle Lavender Apex Jewel -->
+  <circle cx="24" cy="11.5" r="2" fill="#C8B6E2"/>
+</svg>

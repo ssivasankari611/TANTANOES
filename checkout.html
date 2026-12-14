@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Complete your purchase at TANTANOES — delivery details, payment options, and order confirmation."
+  />
+  <title>Checkout — TANTANOES</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Modern Luxury Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="checkout-body">
+  <!-- Announcement Bar -->
+  <div class="announcement-bar" role="region" aria-label="Delivery Offer">
+    <div class="container announcement-inner">
+      <p class="announcement-text">
+        Complimentary Delivery on orders above ₹999 · Safe Atelier Checkout
+      </p>
+    </div>
+  </div>
+
+  <!-- Consistent TANTANOES Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <div class="header-left">
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="checkoutMobileMenuBtn"
+          aria-label="Open navigation menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
+
+        <a href="index.html" class="brand-logo" aria-label="TANTANOES Home">
+          <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116" />
+            <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7" />
+            <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.14" stroke="#B9A6DC" stroke-width="1.2" />
+            <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <circle cx="24" cy="11.5" r="2" fill="#C8B6E2" />
+          </svg>
+          <span class="brand-wordmark">TANTANOES</span>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html">Homepage</a>
+        <a href="index.html#categories">Categories</a>
+        <a href="index.html#featured">Collection</a>
+        <a href="login.html">Account</a>
+        <a href="cart.html">Shopping Bag</a>
+        <a href="checkout.html" aria-current="page">Checkout</a>
+      </nav>
+
+      <div class="header-right">
+        <a
+          href="login.html"
+          class="icon-btn"
+          id="accountIndicator"
+          aria-label="Account and Sign In"
+          title="Sign In / Account"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 20c1.4-3.7 4.4-5.5 7.5-5.5s6.1 1.8 7.5 5.5" />
+          </svg>
+        </a>
+
+        <a
+          href="index.html#wishlist"
+          class="icon-btn"
+          id="wishlistNavLink"
+          aria-label="Saved Wishlist"
+          title="Saved Wishlist on Storefront"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 20.5s-7-4.35-9.33-8.56C.96 8.85 2.75 5 6.5 5c2.14 0 3.74 1.15 4.5 2.38C11.76 6.15 13.36 5 15.5 5c3.75 0 5.54 3.85 3.83 6.94C19 16.15 12 20.5 12 20.5z" />
+          </svg>
+          <span class="count-badge count-badge-muted is-empty" id="wishlistCountBadge">0</span>
+        </a>
+
+        <a
+          href="cart.html"
+          class="icon-btn cart-btn"
+          aria-label="Shopping Bag"
+          title="Shopping Bag"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M6 8h12l1.2 12H4.8L6 8z" />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+          </svg>
+          <span class="count-badge is-empty" id="cartCountBadge">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <aside class="mobile-nav-drawer" id="checkoutMobileNavDrawer" aria-hidden="true" aria-label="Mobile Navigation">
+    <div class="mobile-nav-header">
+      <span class="brand-wordmark">TANTANOES</span>
+      <button type="button" class="icon-btn" id="checkoutMobileNavClose" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="mobile-nav-links">
+      <a href="index.html">Homepage</a>
+      <a href="index.html#featured">Explore Collection</a>
+      <a href="login.html">Sign In / Account</a>
+      <a href="cart.html">Shopping Bag</a>
+      <a href="checkout.html">Checkout</a>
+    </nav>
+  </aside>
+
+  <main class="checkout-main">
+    <div class="container">
+      <!-- Page Heading -->
+      <div class="checkout-page-head" id="checkoutPageHead">
+        <div>
+          <span class="eyebrow">TANTANOES Atelier Dispatch</span>
+          <h1 class="checkout-page-title">Complete Your Purchase</h1>
+          <p class="checkout-page-desc" id="checkoutPageDesc">
+            Enter your Indian delivery address, select a payment method, and confirm your order.
+          </p>
+        </div>
+
+        <div class="checkout-head-side">
+          <div class="checkout-atelier-badge">
+            <img
+              src="assets/checkout-atelier.jpg"
+              alt="Minimalist TANTANOES atelier parcel preparation"
+              loading="lazy"
+            />
+            <div>
+              <strong>Atelier Packaging</strong>
+              <span>24-hr priority dispatch</span>
+            </div>
+          </div>
+          <a href="cart.html" class="btn btn-outline" id="backToBagBtn">
+            ← Back to Shopping Bag
+          </a>
+        </div>
+      </div>
+
+      <!-- Empty Cart Prevention State -->
+      <section class="empty-cart-panel" id="emptyCheckoutState" aria-live="polite" hidden>
+        <div class="empty-cart-illustration" aria-hidden="true">
+          <svg viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="70" r="64" fill="#F3EFFA" stroke="#D7CFE6" stroke-width="1.5" />
+            <path d="M44 54H96L102 104H38L44 54Z" fill="#FFFFFF" stroke="#121116" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M56 54V45C56 37.268 62.268 31 70 31C77.732 31 84 37.268 84 45V54" stroke="#121116" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M70 67L79 76L70 85L61 76L70 67Z" fill="#EFE9FA" stroke="#8C74B8" stroke-width="1.6" />
+          </svg>
+        </div>
+        <span class="eyebrow">Checkout Unavailable</span>
+        <h2>Your shopping bag is empty</h2>
+        <p>
+          Add at least one item to your shopping bag before proceeding to checkout and order placement.
+        </p>
+        <div class="empty-checkout-actions">
+          <a href="index.html#featured" class="btn btn-primary" id="emptyCheckoutContinueBtn">
+            Continue Shopping
+          </a>
+          <a href="cart.html" class="btn btn-outline">
+            View Shopping Bag
+          </a>
+        </div>
+
+        <div class="saved-orders-box" id="savedOrdersBox" hidden>
+          <h3>Recent Orders</h3>
+          <div class="saved-orders-list" id="savedOrdersList"></div>
+        </div>
+      </section>
+
+      <!-- Active Checkout Workspace -->
+      <section class="checkout-workspace" id="checkoutWorkspace">
+        <form class="checkout-workspace-grid" id="checkoutForm" novalidate>
+          <!-- Left Column: Delivery Form + Payment Methods -->
+          <div class="checkout-form-column">
+            <div class="checkout-error-banner" id="checkoutFormError" role="alert" hidden></div>
+
+          <!-- Delivery Information Card -->
+          <section class="checkout-card" aria-labelledby="deliveryHeading">
+            <div class="checkout-card-head">
+              <span class="checkout-step-num">01</span>
+              <div>
+                <h2 id="deliveryHeading">Delivery Information</h2>
+                <p>Standard & express dispatch across serviceable Indian PIN codes.</p>
+              </div>
+            </div>
+
+            <div class="checkout-grid">
+              <div class="checkout-field checkout-field-full">
+                <label for="fullName">Full Name <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="fullName"
+                  name="fullName"
+                  placeholder="e.g. Aarav Sharma"
+                  autocomplete="name"
+                  required
+                />
+                <span class="field-error" id="err-fullName"></span>
+              </div>
+
+              <div class="checkout-field">
+                <label for="mobileNumber">Mobile Number (10-digit India) <span class="req">*</span></label>
+                <div class="phone-input-wrap">
+                  <span class="phone-prefix">+91</span>
+                  <input
+                    type="tel"
+                    id="mobileNumber"
+                    name="mobileNumber"
+                    placeholder="9876543210"
+                    maxlength="10"
+                    inputmode="numeric"
+                    autocomplete="tel-national"
+                    required
+                  />
+                </div>
+                <span class="field-error" id="err-mobileNumber"></span>
+              </div>
+
+              <div class="checkout-field">
+                <label for="emailAddress">Email Address <span class="req">*</span></label>
+                <input
+                  type="email"
+                  id="emailAddress"
+                  name="emailAddress"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  required
+                />
+                <span class="field-error" id="err-emailAddress"></span>
+              </div>
+
+              <div class="checkout-field">
+                <label for="houseFlat">House / Flat Number <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="houseFlat"
+                  name="houseFlat"
+                  placeholder="e.g. Flat 402, Lavender Heights"
+                  autocomplete="address-line1"
+                  required
+                />
+                <span class="field-error" id="err-houseFlat"></span>
+              </div>
+
+              <div class="checkout-field">
+                <label for="streetArea">Street and Area <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="streetArea"
+                  name="streetArea"
+                  placeholder="e.g. Bandra West, Linking Road"
+                  autocomplete="address-line2"
+                  required
+                />
+                <span class="field-error" id="err-streetArea"></span>
+              </div>
+
+              <div class="checkout-field checkout-field-full">
+                <label for="landmark">Landmark <span class="opt">(Optional)</span></label>
+                <input
+                  type="text"
+                  id="landmark"
+                  name="landmark"
+                  placeholder="e.g. Near Botanical Garden"
+                />
+              </div>
+
+              <div class="checkout-field">
+                <label for="city">City <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="city"
+                  name="city"
+                  placeholder="e.g. Mumbai"
+                  autocomplete="address-level2"
+                  required
+                />
+                <span class="field-error" id="err-city"></span>
+              </div>
+
+              <div class="checkout-field">
+                <label for="state">State <span class="req">*</span></label>
+                <select id="state" name="state" autocomplete="address-level1" required>
+                  <option value="">Select State / UT</option>
+                  <option value="Andhra Pradesh">Andhra Pradesh</option>
+                  <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                  <option value="Assam">Assam</option>
+                  <option value="Bihar">Bihar</option>
+                  <option value="Chhattisgarh">Chhattisgarh</option>
+                  <option value="Delhi">Delhi (NCT)</option>
+                  <option value="Goa">Goa</option>
+                  <option value="Gujarat">Gujarat</option>
+                  <option value="Haryana">Haryana</option>
+                  <option value="Himachal Pradesh">Himachal Pradesh</option>
+                  <option value="Jharkhand">Jharkhand</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="Madhya Pradesh">Madhya Pradesh</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Manipur">Manipur</option>
+                  <option value="Meghalaya">Meghalaya</option>
+                  <option value="Mizoram">Mizoram</option>
+                  <option value="Nagaland">Nagaland</option>
+                  <option value="Odisha">Odisha</option>
+                  <option value="Punjab">Punjab</option>
+                  <option value="Rajasthan">Rajasthan</option>
+                  <option value="Sikkim">Sikkim</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Telangana">Telangana</option>
+                  <option value="Tripura">Tripura</option>
+                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  <option value="Uttarakhand">Uttarakhand</option>
+                  <option value="West Bengal">West Bengal</option>
+                  <option value="Chandigarh">Chandigarh</option>
+                  <option value="Puducherry">Puducherry</option>
+                </select>
+                <span class="field-error" id="err-state"></span>
+              </div>
+
+              <div class="checkout-field">
+                <label for="pinCode">PIN Code (6-digit) <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="pinCode"
+                  name="pinCode"
+                  placeholder="400050"
+                  maxlength="6"
+                  inputmode="numeric"
+                  autocomplete="postal-code"
+                  required
+                />
+                <span class="field-error" id="err-pinCode"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Payment Selection Card -->
+          <section class="checkout-card" aria-labelledby="paymentHeading">
+            <div class="checkout-card-head">
+              <span class="checkout-step-num">02</span>
+              <div>
+                <h2 id="paymentHeading">Payment Method</h2>
+                <p>Select your preferred payment method below.</p>
+              </div>
+            </div>
+
+            <div class="payment-options-list" role="radiogroup" aria-label="Payment Method">
+              <!-- Cash on Delivery (COD) -->
+              <label class="payment-option-card" data-payment-card="cod">
+                <div class="payment-option-header">
+                  <input type="radio" name="paymentMethod" value="cod" id="payCod" />
+                  <span class="payment-radio-dot" aria-hidden="true"></span>
+                  <div class="payment-option-title">
+                    <strong>Cash on Delivery (COD)</strong>
+                    <span>Pay in cash when your order arrives at your doorstep</span>
+                  </div>
+                </div>
+                <div class="payment-sim-panel" id="panel-cod" hidden>
+                  <p>
+                    Pay in cash upon delivery of your TANTANOES parcel. Select Place Order below to confirm.
+                  </p>
+                </div>
+              </label>
+
+              <!-- UPI -->
+              <label class="payment-option-card" data-payment-card="upi">
+                <div class="payment-option-header">
+                  <input type="radio" name="paymentMethod" value="upi" id="payUpi" />
+                  <span class="payment-radio-dot" aria-hidden="true"></span>
+                  <div class="payment-option-title">
+                    <strong>UPI</strong>
+                    <span>Quick contactless UPI payment option</span>
+                  </div>
+                </div>
+                <div class="payment-sim-panel" id="panel-upi" hidden>
+                  <p>
+                    UPI payment is selected. Click Place Order below to complete your purchase cleanly on TANTANOES.
+                  </p>
+                </div>
+              </label>
+
+              <!-- Credit/Debit Card -->
+              <label class="payment-option-card" data-payment-card="card">
+                <div class="payment-option-header">
+                  <input type="radio" name="paymentMethod" value="card" id="payCard" />
+                  <span class="payment-radio-dot" aria-hidden="true"></span>
+                  <div class="payment-option-title">
+                    <strong>Credit/Debit Card</strong>
+                    <span>Visa, Mastercard, or RuPay cards</span>
+                  </div>
+                </div>
+                <div class="payment-sim-panel" id="panel-card" hidden>
+                  <p>
+                    Credit/Debit Card is selected. No card number, CVV, or expiry entry is needed here — click Place Order below to complete your purchase.
+                  </p>
+                </div>
+              </label>
+            </div>
+            <span class="field-error" id="err-paymentMethod"></span>
+          </section>
+
+          <!-- Step 3: Place Order Action directly below Payment Options -->
+          <div class="checkout-submit-box">
+            <button type="submit" class="btn btn-primary btn-full checkout-submit-btn" id="placeOrderBtn">
+              Place Order · ₹0
+            </button>
+            <p class="checkout-submit-note">
+              Please review your delivery address and selected payment method before placing your order.
+            </p>
+          </div>
+          </div>
+
+          <!-- Right Column: Sticky Order Summary -->
+          <aside class="order-summary-card checkout-summary-card" id="checkoutSummaryPanel" aria-label="Order Summary">
+          <div class="summary-head">
+            <span class="eyebrow">Order Breakdown</span>
+            <h2>Order Summary (<span id="checkoutItemCount">0</span>)</h2>
+          </div>
+
+          <div class="checkout-items-list" id="checkoutItemsList"></div>
+
+          <dl class="summary-rows">
+            <div class="summary-row">
+              <dt>Subtotal</dt>
+              <dd id="checkoutSubtotal">₹0</dd>
+            </div>
+            <div class="summary-row summary-row-savings" id="checkoutMrpRow" hidden>
+              <dt>Catalogue Savings (on MRP)</dt>
+              <dd id="checkoutMrpSavings">₹0 saved</dd>
+            </div>
+            <div class="summary-row" id="checkoutDiscountRow">
+              <dt>Promo Discount <span class="summary-code-tag" id="checkoutPromoTag" hidden></span></dt>
+              <dd id="checkoutDiscount">− ₹0</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Delivery Charges</dt>
+              <dd id="checkoutDelivery">₹0</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Estimated Tax (GST)</dt>
+              <dd id="checkoutTax">Included (₹0)</dd>
+            </div>
+          </dl>
+
+          <div class="summary-total-row">
+            <span>Final Payable Amount</span>
+            <strong id="checkoutTotal">₹0</strong>
+          </div>
+          <p class="summary-tax-caption">
+            Matches shopping bag calculations (Free delivery above ₹999, ₹49 below ₹999).
+          </p>
+
+          <a href="cart.html" class="btn btn-outline btn-full">
+            Edit Shopping Bag
+          </a>
+        </aside>
+        </form>
+      </section>
+
+      <!-- Order Confirmation Screen (centered prominently after order placement) -->
+      <section class="order-confirmation-card" id="orderConfirmationSection" aria-live="polite" hidden>
+        <div class="confirmation-hero">
+          <span class="eyebrow confirmation-kicker">COMPLETED YOUR PURCHASE</span>
+          <h2>Your order has been successfully placed!</h2>
+
+          <div class="confirmation-check" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="22" fill="#EFE9FA" stroke="#8C74B8" stroke-width="2" />
+              <path d="M15 24.5L21 30.5L33 18.5" stroke="#121116" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <p>
+            Your order has been recorded cleanly and saved to your order history.
+          </p>
+
+          <div class="confirmation-id-bar">
+            <div>
+              <span>Order ID</span>
+              <strong id="confirmOrderId">TN-000000</strong>
+            </div>
+            <div>
+              <span>Order Date</span>
+              <strong id="confirmOrderDate">—</strong>
+            </div>
+            <div>
+              <span>Payment Method</span>
+              <strong id="confirmPaymentMethod">—</strong>
+            </div>
+            <div>
+              <span>Total Paid / Payable</span>
+              <strong id="confirmTotalAmount">₹0</strong>
+            </div>
+          </div>
+
+          <div class="confirmation-actions">
+            <a href="index.html" class="btn btn-primary" id="confirmContinueBtn">
+              Continue Shopping
+            </a>
+          </div>
+        </div>
+
+        <div class="confirmation-details-grid">
+          <div class="confirmation-box">
+            <h3>Delivery Address</h3>
+            <div class="confirm-address-lines" id="confirmAddressSummary"></div>
+          </div>
+
+          <div class="confirmation-box">
+            <h3>Order Summary</h3>
+            <div class="confirm-items-list" id="confirmItemsList"></div>
+            <dl class="summary-rows confirm-totals-list" id="confirmTotalsList"></dl>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Consistent TANTANOES Footer -->
+  <footer class="site-footer site-footer-compact">
+    <div class="container footer-bottom">
+      <div class="footer-compact-brand">
+        <a href="index.html" class="brand-logo brand-logo-inverse" aria-label="TANTANOES Home">
+          <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116" stroke="#C8B6E2" stroke-width="1.5" />
+            <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7" />
+            <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.16" stroke="#B9A6DC" stroke-width="1.2" />
+            <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <circle cx="24" cy="11.5" r="2" fill="#C8B6E2" />
+          </svg>
+          <span class="brand-wordmark">TANTANOES</span>
+        </a>
+        <p>© 2026 TANTANOES Lifestyle Pvt. Ltd. · All Prices in INR (₹)</p>
+      </div>
+      <nav class="footer-inline-links" aria-label="Footer Quick Links">
+        <a href="index.html">Homepage</a>
+        <a href="index.html#featured">Collection</a>
+        <a href="login.html">Account</a>
+        <a href="cart.html">Shopping Bag</a>
+        <a href="checkout.html">Checkout</a>
+      </nav>
+      <div class="payment-pills" aria-label="Supported payment methods">
+        <span>UPI</span>
+        <span>RuPay</span>
+        <span>Visa</span>
+        <span>Mastercard</span>
+        <span>COD</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/account-menu.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="TANTANOES — Contemporary Indian fashion & lifestyle house. Handwoven Chanderi, tailored Belgian linen, Banarasi silk, and artisanal accents."
+  />
+  <title>TANTANOES — Contemporary Indian Fashion &amp; Lifestyle</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Modern Luxury Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 1. Announcement Bar -->
+  <div class="announcement-bar" role="region" aria-label="Promotions">
+    <div class="container announcement-inner">
+      <button type="button" class="announcement-btn" id="announcementPrev" aria-label="Previous announcement">
+        ‹
+      </button>
+      <p class="announcement-text" id="announcementText">
+        Complimentary Express Pan-India Delivery on orders above ₹999
+      </p>
+      <button type="button" class="announcement-btn" id="announcementNext" aria-label="Next announcement">
+        ›
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Navigation Bar + 3. Search + 4. Account + 5. Cart -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <div class="header-left">
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-label="Open navigation menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
+
+        <a href="index.html" class="brand-logo" aria-label="TANTANOES Home">
+          <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116"/>
+            <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7"/>
+            <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.14" stroke="#B9A6DC" stroke-width="1.2"/>
+            <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+            <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+            <circle cx="24" cy="11.5" r="2" fill="#C8B6E2"/>
+          </svg>
+          <span class="brand-wordmark">TANTANOES</span>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#categories">Collections</a>
+        <a href="#featured">Featured</a>
+        <a href="#trending">Trending</a>
+        <a href="#promo">Festive Edit</a>
+        <a href="#newsletter">Atelier</a>
+      </nav>
+
+      <div class="header-right">
+        <!-- 3. Search Bar -->
+        <form class="search-bar" id="headerSearchForm" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="16.5" y1="16.5" x2="21" y2="21" />
+          </svg>
+          <input
+            type="search"
+            id="headerSearchInput"
+            placeholder="Search shirts, kurtis, sneakers, watches..."
+            aria-label="Search products"
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            class="search-clear"
+            id="searchClearBtn"
+            aria-label="Clear search"
+            hidden
+          >
+            ✕
+          </button>
+          <div class="search-results-panel" id="searchResultsPanel" hidden></div>
+        </form>
+
+        <!-- 4. Login / Account Icon -->
+        <a
+          href="login.html"
+          class="icon-btn"
+          id="accountIndicator"
+          aria-label="Account and Sign In"
+          title="Sign In / Account"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 20c1.4-3.7 4.4-5.5 7.5-5.5s6.1 1.8 7.5 5.5" />
+          </svg>
+        </a>
+
+        <!-- Wishlist Indicator -->
+        <a
+          href="#wishlist"
+          class="icon-btn wishlist-trigger"
+          id="wishlistTrigger"
+          aria-label="Open Saved Wishlist"
+          title="Saved Wishlist"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 20.5s-7-4.35-9.33-8.56C.96 8.85 2.75 5 6.5 5c2.14 0 3.74 1.15 4.5 2.38C11.76 6.15 13.36 5 15.5 5c3.75 0 5.54 3.85 3.83 6.94C19 16.15 12 20.5 12 20.5z" />
+          </svg>
+          <span class="count-badge count-badge-muted is-empty" id="wishlistCountBadge">0</span>
+        </a>
+
+        <!-- 5. Shopping Cart Icon with Item Count -->
+        <a
+          href="cart.html"
+          class="icon-btn cart-btn"
+          id="cartTrigger"
+          aria-label="Open Shopping Bag"
+          title="Shopping Bag"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M6 8h12l1.2 12H4.8L6 8z" />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+          </svg>
+          <span class="count-badge is-empty" id="cartCountBadge">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 6. Hero Banner -->
+    <section class="hero-section" aria-label="Seasonal Campaign">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="eyebrow">Autumn / Festive Edit ’26</span>
+          <h1 class="hero-title">
+            Quiet Luxury,<br />
+            <em>Woven in India.</em>
+          </h1>
+          <p class="hero-subtitle">
+            Discover breathable Chanderi silks, tailored Belgian linen bandhgalas, and heirloom
+            handloom drapes sculpted in muted lavender and warm ivory.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#featured" class="btn btn-primary">Shop New Arrivals</a>
+            <a href="#categories" class="btn btn-outline">Explore Collections</a>
+          </div>
+          <div class="hero-trust-strip">
+            <div class="trust-item">
+              <strong>100%</strong>
+              <span>Handloom &amp; Natural Fibres</span>
+            </div>
+            <div class="trust-divider" aria-hidden="true"></div>
+            <div class="trust-item">
+              <strong>14 Days</strong>
+              <span>Effortless Exchanges</span>
+            </div>
+            <div class="trust-divider" aria-hidden="true"></div>
+            <div class="trust-item">
+              <strong>LILAC15</strong>
+              <span>Flat 15% Festive Offer</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-image-frame">
+            <img
+              id="heroCampaignImg"
+              src="assets/hero-campaign.jpg"
+              alt="TANTANOES contemporary Indian fashion campaign"
+            />
+            <div class="hero-floating-card">
+              <span class="floating-tag">Signature Look</span>
+              <strong>Aanya Lavender Chanderi Set</strong>
+              <span>Handwoven in Madhya Pradesh · ₹5,490</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Marquee / Craft Bar -->
+    <section class="craft-strip" aria-label="Brand Pillars">
+      <div class="container craft-strip-inner">
+        <span>Chanderi Silk Weaves</span>
+        <span class="dot" aria-hidden="true">•</span>
+        <span>Sanganer Handblock Prints</span>
+        <span class="dot" aria-hidden="true">•</span>
+        <span>Varanasi Katan Zari</span>
+        <span class="dot" aria-hidden="true">•</span>
+        <span>925 Silver Artisanal Jewellery</span>
+        <span class="dot" aria-hidden="true">•</span>
+        <span>Complimentary Pan-India Delivery</span>
+      </div>
+    </section>
+
+    <!-- 7. Product Category Section -->
+    <section class="section categories-section" id="categories">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Curated Departments</span>
+            <h2 class="section-title">Shop by Category</h2>
+          </div>
+          <p class="section-desc">
+            Thoughtfully crafted wardrobes bridging Indian textile heritage with contemporary silhouette clarity.
+          </p>
+        </div>
+
+        <div class="category-grid" id="categoryGrid"></div>
+      </div>
+    </section>
+
+    <!-- 8. Featured Products Section -->
+    <section class="section products-section" id="featured">
+      <div class="container">
+        <div class="section-head section-head-wrap">
+          <div>
+            <div class="catalog-brand-seal">
+              <svg class="brand-symbol brand-symbol-sm" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116"/>
+                <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7"/>
+                <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.16" stroke="#B9A6DC" stroke-width="1.2"/>
+                <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+                <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+                <circle cx="24" cy="11.5" r="2" fill="#C8B6E2"/>
+              </svg>
+              <span class="eyebrow">TANTANOES · Curated Catalogue</span>
+            </div>
+            <h2 class="section-title" id="featuredSectionTitle">Explore Our Collection</h2>
+            <p class="catalog-lead">
+              Discover 20 curated pieces across fashion, footwear, accessories, and beauty—crafted with honest Indian pricing and effortless elegance.
+            </p>
+          </div>
+
+          <div class="catalog-controls">
+            <span class="catalog-count-pill" id="catalogCount">Showing 20 of 20 products</span>
+            <div class="filter-chips" id="catalogFilterChips" role="group" aria-label="Filter products by category">
+              <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">
+                All Products
+              </button>
+              <button type="button" class="filter-chip" data-filter="mens" aria-pressed="false">
+                Men's Fashion
+              </button>
+              <button type="button" class="filter-chip" data-filter="womens" aria-pressed="false">
+                Women's Fashion
+              </button>
+              <button type="button" class="filter-chip" data-filter="footwear" aria-pressed="false">
+                Footwear
+              </button>
+              <button type="button" class="filter-chip" data-filter="accessories" aria-pressed="false">
+                Accessories
+              </button>
+              <button type="button" class="filter-chip" data-filter="beauty" aria-pressed="false">
+                Beauty
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Combined Browsing Toolbar: Search, Price Filter, Sort & Clear All -->
+        <div class="catalog-toolbar" role="region" aria-label="Search, filter and sort products">
+          <div class="toolbar-search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="16.5" y1="16.5" x2="21" y2="21" />
+            </svg>
+            <label for="catalogSearchInput" class="sr-only">Filter collection by name or category</label>
+            <input
+              type="search"
+              id="catalogSearchInput"
+              placeholder="Filter by product name or category..."
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              class="search-clear"
+              id="catalogSearchClearBtn"
+              aria-label="Clear collection search"
+              hidden
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="toolbar-selects">
+            <div class="toolbar-field">
+              <label for="priceFilterSelect">Price Range</label>
+              <select id="priceFilterSelect" class="toolbar-select" aria-label="Filter by price range">
+                <option value="all">All Prices</option>
+                <option value="under-500">Under ₹500</option>
+                <option value="500-1000">₹500 – ₹1,000</option>
+                <option value="1000-2000">₹1,000 – ₹2,000</option>
+                <option value="above-2000">Above ₹2,000</option>
+              </select>
+            </div>
+
+            <div class="toolbar-field">
+              <label for="sortSelect">Sort By</label>
+              <select id="sortSelect" class="toolbar-select" aria-label="Sort products">
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="newest">Newest Arrivals</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-outline toolbar-clear-btn"
+              id="clearAllFiltersBtn"
+              hidden
+            >
+              Clear All Filters
+            </button>
+          </div>
+        </div>
+
+        <div class="product-grid" id="featuredGrid"></div>
+
+        <div class="catalog-empty" id="catalogEmptyState" hidden>
+          <h3>No matching products found</h3>
+          <p id="catalogEmptyMessage">Try adjusting your search, category, or price range filter.</p>
+          <button type="button" class="btn btn-outline" id="resetFilterBtn">Clear All Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Promotional Discount Banner -->
+    <section class="section promo-section" id="promo" aria-label="Promotional Offer">
+      <div class="container">
+        <div class="promo-banner">
+          <div class="promo-copy">
+            <span class="eyebrow">Limited Seasonal Privilege</span>
+            <h2>The Lavender &amp; Linen<br />Festive Capsule — <em>15% Off</em></h2>
+            <p>
+              Elevate intimate celebrations with hand-finished Chanderi drapes, khadi tailoring,
+              and freshwater-pearl accents. Valid on orders above ₹3,500.
+            </p>
+            <div class="promo-actions">
+              <button type="button" class="btn btn-primary" id="copyPromoBtn">
+                Copy Code: LILAC15
+              </button>
+              <a href="#trending" class="btn btn-ghost">View Festive Picks →</a>
+            </div>
+          </div>
+          <div class="promo-media">
+            <img
+              id="promoBannerImg"
+              src="assets/promo-banner.jpg"
+              alt="TANTANOES festive silk and linen capsule still life"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Trending Products Section -->
+    <section class="section trending-section" id="trending">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Most Coveted This Week</span>
+            <h2 class="section-title">Trending Now</h2>
+          </div>
+          <a href="#featured" class="section-link">Explore Full Edit →</a>
+        </div>
+
+        <div class="product-grid" id="trendingGrid"></div>
+      </div>
+    </section>
+
+    <!-- 11. Newsletter Subscription Section -->
+    <section class="section newsletter-section" id="newsletter" aria-label="Newsletter">
+      <div class="container">
+        <div class="newsletter-card">
+          <div class="newsletter-copy">
+            <span class="eyebrow">Private Client List</span>
+            <h2>Join the TANTANOES Atelier</h2>
+            <p>
+              Receive early invitations to capsule drops, trunk shows across Mumbai &amp; New Delhi,
+              and an instant ₹500 welcome privilege on your first order.
+            </p>
+          </div>
+          <form class="newsletter-form" id="newsletterForm" novalidate>
+            <div class="newsletter-input-group">
+              <label for="newsletterEmail" class="sr-only">Email address</label>
+              <input
+                type="email"
+                id="newsletterEmail"
+                placeholder="Enter your email address"
+                required
+              />
+              <button type="submit" class="btn btn-primary">Subscribe</button>
+            </div>
+            <p class="newsletter-feedback" id="newsletterFeedback" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 12. Professional Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-logo brand-logo-inverse">
+            <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116" stroke="#C8B6E2" stroke-width="1.5"/>
+              <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.16" stroke="#B9A6DC" stroke-width="1.2"/>
+              <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+              <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+              <circle cx="24" cy="11.5" r="2" fill="#C8B6E2"/>
+            </svg>
+            <span class="brand-wordmark">TANTANOES</span>
+          </a>
+          <p class="footer-tagline">
+            A modern Indian fashion &amp; lifestyle house celebrating slow handlooms, architectural
+            tailoring, and soft lavender minimalism.
+          </p>
+          <div class="footer-socials" aria-label="Social links">
+            <a href="#newsletter" aria-label="Instagram">Instagram</a>
+            <a href="#newsletter" aria-label="Pinterest">Pinterest</a>
+            <a href="#newsletter" aria-label="Journal">Atelier Journal</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>Collections</h3>
+          <ul>
+            <li><a href="#featured" data-footer-category="mens">Men's Fashion</a></li>
+            <li><a href="#featured" data-footer-category="womens">Women's Fashion</a></li>
+            <li><a href="#featured" data-footer-category="footwear">Footwear</a></li>
+            <li><a href="#featured" data-footer-category="accessories">Accessories</a></li>
+            <li><a href="#featured" data-footer-category="beauty">Beauty</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Client Care</h3>
+          <ul>
+            <li><a href="login.html">My Account</a></li>
+            <li><a href="cart.html">Shopping Bag</a></li>
+            <li><a href="checkout.html">Checkout</a></li>
+            <li><a href="#promo">Festive Privileges</a></li>
+            <li><a href="#newsletter">Care &amp; Sizing Guide</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Flagship Ateliers</h3>
+          <ul class="footer-addresses">
+            <li>Kala Ghoda, Mumbai</li>
+            <li>Mehrauli, New Delhi</li>
+            <li>C-Scheme, Jaipur</li>
+            <li>Indiranagar, Bengaluru</li>
+            <li>care@tantanoes.in</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 TANTANOES Lifestyle Pvt. Ltd. Crafted for CodeAlpha Internship.</p>
+        <div class="payment-pills" aria-label="Supported payment methods">
+          <span>UPI</span>
+          <span>RuPay</span>
+          <span>Visa</span>
+          <span>Mastercard</span>
+          <span>COD</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Details Modal -->
+  <div class="modal" id="quickViewModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Product Details">
+    <div class="modal-backdrop" id="quickViewBackdrop"></div>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="quickViewClose" aria-label="Close product details">✕</button>
+      <div class="modal-body" id="quickViewBody"></div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Wishlist Drawer -->
+  <aside class="drawer" id="wishlistDrawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Saved Wishlist">
+    <div class="drawer-backdrop" id="wishlistBackdrop"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3>Saved Wishlist</h3>
+          <span class="drawer-count" id="wishlistDrawerCount">0 items</span>
+        </div>
+        <button type="button" class="icon-btn" id="wishlistClose" aria-label="Close wishlist">✕</button>
+      </div>
+
+      <div class="drawer-body" id="wishlistItems"></div>
+
+      <div class="drawer-footer">
+        <p class="drawer-note">Saved items &amp; selections persist automatically in this browser.</p>
+        <div class="drawer-actions">
+          <button type="button" class="btn btn-outline btn-full" id="wishlistContinueBtn">
+            Continue Shopping
+          </button>
+          <button type="button" class="btn btn-primary btn-full" id="wishlistMoveAllBtn">
+            Move All to Bag
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Slide-Over Mini-Bag Drawer -->
+  <aside class="drawer" id="miniBagDrawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Shopping Bag">
+    <div class="drawer-backdrop" id="miniBagBackdrop"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3>Shopping Bag</h3>
+          <span class="drawer-count" id="miniBagCount">0 items</span>
+        </div>
+        <button type="button" class="icon-btn" id="miniBagClose" aria-label="Close shopping bag">✕</button>
+      </div>
+
+      <div class="drawer-body" id="miniBagItems"></div>
+
+      <div class="drawer-footer">
+        <div class="drawer-subtotal">
+          <span>Estimated Subtotal</span>
+          <strong id="miniBagSubtotal">₹0</strong>
+        </div>
+        <p class="drawer-note">Complimentary delivery on orders above ₹999 (₹49 below ₹999).</p>
+        <div class="drawer-actions">
+          <a href="cart.html" class="btn btn-outline btn-full">View Full Bag</a>
+          <a href="checkout.html" class="btn btn-primary btn-full">Proceed to Checkout</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Navigation Drawer -->
+  <aside class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true" aria-label="Mobile Navigation">
+    <div class="mobile-nav-header">
+      <span class="brand-wordmark">TANTANOES</span>
+      <button type="button" class="icon-btn" id="mobileNavClose" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="mobile-nav-links">
+      <a href="#categories">Collections</a>
+      <a href="#featured">Featured Signatures</a>
+      <a href="#trending">Trending Now</a>
+      <a href="#promo">Festive Edit</a>
+      <a href="#newsletter">Atelier Newsletter</a>
+      <hr />
+      <a href="login.html">Sign In / Account</a>
+      <a href="cart.html">Shopping Bag</a>
+      <a href="checkout.html">Checkout</a>
+    </nav>
+  </aside>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/account-menu.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

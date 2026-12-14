@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Review your selected items, adjust quantities, and check your order summary in the TANTANOES Shopping Bag."
+  />
+  <title>Your Shopping Bag — TANTANOES</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Modern Luxury Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="cart-body">
+  <!-- Announcement Bar -->
+  <div class="announcement-bar" role="region" aria-label="Delivery Offer">
+    <div class="container announcement-inner">
+      <p class="announcement-text">
+        Complimentary Delivery on orders above ₹999 · Use code LILAC15 for 15% off
+      </p>
+    </div>
+  </div>
+
+  <!-- Consistent TANTANOES Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <div class="header-left">
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="cartMobileMenuBtn"
+          aria-label="Open navigation menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
+
+        <a href="index.html" class="brand-logo" aria-label="TANTANOES Home">
+          <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116" />
+            <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7" />
+            <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.14" stroke="#B9A6DC" stroke-width="1.2" />
+            <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <circle cx="24" cy="11.5" r="2" fill="#C8B6E2" />
+          </svg>
+          <span class="brand-wordmark">TANTANOES</span>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html">Homepage</a>
+        <a href="index.html#categories">Categories</a>
+        <a href="index.html#featured">Collection</a>
+        <a href="login.html">Account</a>
+        <a href="cart.html" aria-current="page">Shopping Bag</a>
+        <a href="checkout.html">Checkout</a>
+      </nav>
+
+      <div class="header-right">
+        <a
+          href="login.html"
+          class="icon-btn"
+          id="accountIndicator"
+          aria-label="Account and Sign In"
+          title="Sign In / Account"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 20c1.4-3.7 4.4-5.5 7.5-5.5s6.1 1.8 7.5 5.5" />
+          </svg>
+        </a>
+
+        <a
+          href="index.html#wishlist"
+          class="icon-btn"
+          id="wishlistNavLink"
+          aria-label="Saved Wishlist"
+          title="Saved Wishlist on Storefront"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 20.5s-7-4.35-9.33-8.56C.96 8.85 2.75 5 6.5 5c2.14 0 3.74 1.15 4.5 2.38C11.76 6.15 13.36 5 15.5 5c3.75 0 5.54 3.85 3.83 6.94C19 16.15 12 20.5 12 20.5z" />
+          </svg>
+          <span class="count-badge count-badge-muted is-empty" id="wishlistCountBadge">0</span>
+        </a>
+
+        <a
+          href="cart.html"
+          class="icon-btn cart-btn"
+          aria-label="Shopping Bag"
+          title="Shopping Bag"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M6 8h12l1.2 12H4.8L6 8z" />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+          </svg>
+          <span class="count-badge is-empty" id="cartCountBadge">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <aside class="mobile-nav-drawer" id="cartMobileNavDrawer" aria-hidden="true" aria-label="Mobile Navigation">
+    <div class="mobile-nav-header">
+      <span class="brand-wordmark">TANTANOES</span>
+      <button type="button" class="icon-btn" id="cartMobileNavClose" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="mobile-nav-links">
+      <a href="index.html">Homepage</a>
+      <a href="index.html#featured">Explore Collection</a>
+      <a href="login.html">Sign In / Account</a>
+      <a href="cart.html">Shopping Bag</a>
+      <a href="checkout.html">Checkout</a>
+    </nav>
+  </aside>
+
+  <main class="cart-main">
+    <div class="container">
+      <!-- Page Heading & Top Controls -->
+      <div class="cart-page-head">
+        <div>
+          <span class="eyebrow">TANTANOES Atelier Bag</span>
+          <h1 class="cart-page-title">Your Shopping Bag</h1>
+          <p class="cart-page-desc" id="cartPageDesc">
+            Review your selected silhouettes, adjust quantities, or apply code LILAC15 before checkout.
+          </p>
+        </div>
+        <div class="cart-head-actions">
+          <a href="index.html#featured" class="btn btn-outline" id="topContinueBtn">
+            ← Continue Shopping
+          </a>
+          <button type="button" class="btn btn-ghost cart-clear-btn" id="clearCartBtn" hidden>
+            Clear Cart
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Cart State (shown when cart is empty) -->
+      <section class="empty-cart-panel" id="emptyCartState" aria-live="polite" hidden>
+        <div class="empty-cart-illustration" aria-hidden="true">
+          <svg viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="70" r="64" fill="#F3EFFA" stroke="#D7CFE6" stroke-width="1.5" />
+            <path d="M44 54H96L102 104H38L44 54Z" fill="#FFFFFF" stroke="#121116" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M56 54V45C56 37.268 62.268 31 70 31C77.732 31 84 37.268 84 45V54" stroke="#121116" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M70 67L79 76L70 85L61 76L70 67Z" fill="#EFE9FA" stroke="#8C74B8" stroke-width="1.6" />
+            <circle cx="104" cy="40" r="4" fill="#C8B6E2" />
+            <circle cx="34" cy="96" r="3" fill="#B9A6DC" />
+          </svg>
+        </div>
+        <span class="eyebrow">Nothing in your bag yet</span>
+        <h2>Your shopping bag is waiting!</h2>
+        <p>
+          Explore our curated collection of apparel, footwear, accessories, and beauty crafted with timeless Indian elegance.
+        </p>
+        <a href="index.html#featured" class="btn btn-primary" id="emptyContinueBtn">
+          Continue Shopping
+        </a>
+      </section>
+
+      <!-- Active Cart Layout: Product List + Order Summary -->
+      <section class="cart-workspace" id="cartWorkspace">
+        <div class="cart-list-column">
+          <div class="cart-list-header">
+            <span id="cartItemCountLabel">0 Items in Bag</span>
+            <span>Unit Price · Qty · Total</span>
+          </div>
+          <div class="cart-items-list" id="cartItemsList"></div>
+        </div>
+
+        <aside class="order-summary-card" id="orderSummaryPanel" aria-label="Order Summary">
+          <div class="summary-head">
+            <span class="eyebrow">Checkout Breakdown</span>
+            <h2>Order Summary</h2>
+          </div>
+
+          <div class="delivery-progress-box" id="deliveryProgressBox">
+            <p id="deliveryProgressText">Add ₹999 more for complimentary delivery.</p>
+            <div class="delivery-progress-track">
+              <div class="delivery-progress-fill" id="deliveryProgressFill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <form class="promo-code-form" id="promoForm" novalidate>
+            <label for="promoInput">Promo Code</label>
+            <div class="promo-input-row">
+              <input
+                type="text"
+                id="promoInput"
+                placeholder="Enter LILAC15"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-outline promo-apply-btn" id="applyPromoBtn">
+                Apply
+              </button>
+            </div>
+            <div class="promo-status-row">
+              <span class="promo-feedback" id="promoFeedback" aria-live="polite"></span>
+              <button type="button" class="promo-remove-btn" id="removePromoBtn" hidden>
+                Remove
+              </button>
+            </div>
+          </form>
+
+          <dl class="summary-rows">
+            <div class="summary-row">
+              <dt>Subtotal (<span id="summaryItemCount">0</span> items)</dt>
+              <dd id="summarySubtotal">₹0</dd>
+            </div>
+            <div class="summary-row summary-row-savings" id="summaryMrpRow">
+              <dt>Catalogue Savings (on MRP)</dt>
+              <dd id="summaryMrpSavings">₹0 saved</dd>
+            </div>
+            <div class="summary-row" id="summaryDiscountRow">
+              <dt>Promo Discount <span class="summary-code-tag" id="summaryPromoTag" hidden></span></dt>
+              <dd id="summaryDiscount">− ₹0</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Delivery Charges</dt>
+              <dd id="summaryDelivery">₹0</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Estimated Tax (GST)</dt>
+              <dd id="summaryTax">Included (₹0)</dd>
+            </div>
+          </dl>
+
+          <div class="summary-total-row">
+            <span>Final Payable Amount</span>
+            <strong id="summaryTotal">₹0</strong>
+          </div>
+          <p class="summary-tax-caption">
+            Free delivery unlocked on orders above ₹999 (₹49 below ₹999).
+          </p>
+
+          <div class="summary-actions">
+            <a href="checkout.html" class="btn btn-primary btn-full" id="proceedCheckoutBtn">
+              Proceed to Checkout →
+            </a>
+            <a href="index.html#featured" class="btn btn-outline btn-full" id="summaryContinueBtn">
+              Continue Shopping
+            </a>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <!-- Consistent TANTANOES Footer -->
+  <footer class="site-footer site-footer-compact">
+    <div class="container footer-bottom">
+      <div class="footer-compact-brand">
+        <a href="index.html" class="brand-logo brand-logo-inverse" aria-label="TANTANOES Home">
+          <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116" stroke="#C8B6E2" stroke-width="1.5" />
+            <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7" />
+            <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.16" stroke="#B9A6DC" stroke-width="1.2" />
+            <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <circle cx="24" cy="11.5" r="2" fill="#C8B6E2" />
+          </svg>
+          <span class="brand-wordmark">TANTANOES</span>
+        </a>
+        <p>© 2026 TANTANOES Lifestyle Pvt. Ltd. · Crafted for CodeAlpha Internship.</p>
+      </div>
+      <nav class="footer-inline-links" aria-label="Footer Quick Links">
+        <a href="index.html">Homepage</a>
+        <a href="index.html#featured">Collection</a>
+        <a href="login.html">Account</a>
+        <a href="cart.html">Shopping Bag</a>
+        <a href="checkout.html">Checkout</a>
+      </nav>
+      <div class="payment-pills" aria-label="Supported payment methods">
+        <span>UPI</span>
+        <span>RuPay</span>
+        <span>Visa</span>
+        <span>Mastercard</span>
+        <span>COD</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/account-menu.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>
