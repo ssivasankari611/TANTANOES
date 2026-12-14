@@ -10,6 +10,30 @@
   <title>TANTANOES — Contemporary Indian Fashion &amp; Lifestyle</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 
+  <!-- Landing Entry Guard: redirect unauthenticated root visits to login.html -->
+  <script>
+    (function () {
+      var authenticated = false;
+      try {
+        var rawUser = localStorage.getItem('tantanoes_user');
+        var parsedUser = rawUser ? JSON.parse(rawUser) : null;
+        authenticated = Boolean(
+          parsedUser && typeof parsedUser.email === 'string' && parsedUser.email.trim()
+        );
+      } catch (err) {
+        authenticated = false;
+      }
+      if (!authenticated) {
+        document.documentElement.style.visibility = 'hidden';
+        var path = (window.location && window.location.pathname) || '/';
+        var target = path.endsWith('/') || /\.html?$/i.test(path)
+          ? 'login.html'
+          : path + '/login.html';
+        window.location.replace(target);
+      }
+    })();
+  </script>
+
   <!-- Modern Luxury Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

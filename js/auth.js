@@ -26,15 +26,6 @@
     switchToRegisterBtn: document.getElementById('switchToRegisterBtn'),
     switchToLoginBtn: document.getElementById('switchToLoginBtn'),
     authAlert: document.getElementById('authAlert'),
-    activeSessionBanner: document.getElementById('activeSessionBanner'),
-    activeSessionName: document.getElementById('activeSessionName'),
-    signOutBtn: document.getElementById('signOutBtn'),
-    signOutModal: document.getElementById('signOutModal'),
-    signOutModalBackdrop: document.getElementById('signOutModalBackdrop'),
-    cancelSignOutBtn: document.getElementById('cancelSignOutBtn'),
-    confirmSignOutBtn: document.getElementById('confirmSignOutBtn'),
-    signOutPromptBody: document.getElementById('signOutPromptBody'),
-    signOutSuccessBody: document.getElementById('signOutSuccessBody'),
 
     loginEmail: document.getElementById('loginEmail'),
     loginPassword: document.getElementById('loginPassword'),
@@ -364,7 +355,6 @@
       removeStorage(STORAGE_KEYS.REMEMBERED_EMAIL);
     }
 
-    syncSessionBanner();
     showAlert(`Welcome back, ${matchedUser.name}! Redirecting to TANTANOES...`, 'success');
 
     setTimeout(() => {
@@ -404,16 +394,17 @@
     );
   }
 
-  function syncSessionBanner() {
-    if (!els.activeSessionBanner) return;
+  function redirectIfAuthenticated() {
     const currentUser = readStorage(STORAGE_KEYS.CURRENT_USER, null);
-
-    if (currentUser && currentUser.name) {
-      els.activeSessionName.textContent = `${currentUser.name} (${currentUser.email})`;
-      els.activeSessionBanner.hidden = false;
-    } else {
-      els.activeSessionBanner.hidden = true;
+    if (currentUser && typeof currentUser.email === 'string' && currentUser.email.trim()) {
+      if (typeof window.location.replace === 'function') {
+        window.location.replace('index.html');
+      } else {
+        window.location.href = 'index.html';
+      }
+      return true;
     }
+    return false;
   }
 
   function restoreRememberedEmail() {
@@ -438,39 +429,6 @@
     });
   }
 
-  function openSignOutModal() {
-    if (!els.signOutModal) return;
-    if (els.signOutPromptBody) els.signOutPromptBody.hidden = false;
-    if (els.signOutSuccessBody) els.signOutSuccessBody.hidden = true;
-    els.signOutModal.hidden = false;
-    els.signOutModal.classList.add('is-open');
-    els.signOutModal.setAttribute('aria-hidden', 'false');
-    if (els.cancelSignOutBtn && els.cancelSignOutBtn.focus) {
-      els.cancelSignOutBtn.focus();
-    }
-  }
-
-  function closeSignOutModal() {
-    if (!els.signOutModal) return;
-    els.signOutModal.classList.remove('is-open');
-    els.signOutModal.setAttribute('aria-hidden', 'true');
-    els.signOutModal.hidden = true;
-  }
-
-  function performSignOut() {
-    // Clear ONLY authentication session; preserve cart, wishlist, and orders
-    removeStorage(STORAGE_KEYS.CURRENT_USER);
-    syncSessionBanner();
-    if (els.signOutPromptBody) els.signOutPromptBody.hidden = true;
-    if (els.signOutSuccessBody) els.signOutSuccessBody.hidden = false;
-    showAlert('You have signed out successfully!', 'success');
-
-    setTimeout(() => {
-      closeSignOutModal();
-      window.location.href = 'login.html';
-    }, 850);
-  }
-
   function bindEvents() {
     if (els.tabLogin) els.tabLogin.addEventListener('click', () => switchMode('login'));
     if (els.tabRegister) els.tabRegister.addEventListener('click', () => switchMode('register'));
@@ -487,22 +445,9 @@
       els.forgotPasswordLink.addEventListener('click', handleForgotPassword);
     }
 
-    if (els.signOutBtn) {
-      els.signOutBtn.addEventListener('click', openSignOutModal);
-    }
-    if (els.cancelSignOutBtn) {
-      els.cancelSignOutBtn.addEventListener('click', closeSignOutModal);
-    }
-    if (els.signOutModalBackdrop) {
-      els.signOutModalBackdrop.addEventListener('click', closeSignOutModal);
-    }
-    if (els.confirmSignOutBtn) {
-      els.confirmSignOutBtn.addEventListener('click', performSignOut);
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && els.signOutModal && !els.signOutModal.hidden) {
-        closeSignOutModal();
+    window.addEventListener('pageshow', (e) => {
+      if (e && e.persisted) {
+        redirectIfAuthenticated();
       }
     });
 
@@ -512,8 +457,8 @@
   }
 
   function init() {
+    if (redirectIfAuthenticated()) return;
     restoreRememberedEmail();
-    syncSessionBanner();
     bindEvents();
 
     if (window.location.hash === '#register') {

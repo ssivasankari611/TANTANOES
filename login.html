@@ -10,6 +10,22 @@
   <title>Sign In &amp; Register — TANTANOES</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 
+  <!-- Session check: signed-in users visiting login.html go directly to homepage -->
+  <script>
+    (function () {
+      try {
+        var rawUser = localStorage.getItem('tantanoes_user');
+        var parsedUser = rawUser ? JSON.parse(rawUser) : null;
+        if (parsedUser && typeof parsedUser.email === 'string' && parsedUser.email.trim()) {
+          document.documentElement.style.visibility = 'hidden';
+          window.location.replace('index.html');
+        }
+      } catch (err) {
+        // Ignore storage errors gracefully
+      }
+    })();
+  </script>
+
   <!-- Modern Luxury Typography (shared with homepage) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,7 +60,7 @@
               </svg>
               <span class="brand-wordmark">TANTANOES</span>
             </a>
-            <a href="index.html" class="auth-back-pill">← Back to Store</a>
+            <a href="index.html" class="auth-back-pill" id="authBackDesktop" hidden>← Back to Store</a>
           </div>
 
           <div class="auth-showcase-copy">
@@ -79,19 +95,7 @@
               </svg>
               <span class="brand-wordmark">TANTANOES</span>
             </a>
-            <a href="index.html" class="auth-mobile-back">Storefront →</a>
-          </div>
-
-          <!-- Active Session Banner (shown only if a demo user is already signed in) -->
-          <div class="auth-session-banner" id="activeSessionBanner" hidden>
-            <div>
-              <span class="auth-session-label">Signed in</span>
-              <strong id="activeSessionName">Guest</strong>
-            </div>
-            <div class="auth-session-actions">
-              <a href="index.html" class="auth-text-link">Go to Shop</a>
-              <button type="button" class="auth-text-link" id="signOutBtn">Sign Out</button>
-            </div>
+            <a href="index.html" class="auth-mobile-back" id="authBackMobile" hidden>Storefront →</a>
           </div>
 
           <!-- Mode Tabs -->
@@ -308,46 +312,6 @@
       </section>
     </div>
   </main>
-
-  <!-- Sign-Out Confirmation Modal -->
-  <div
-    class="modal confirm-modal"
-    id="signOutModal"
-    role="dialog"
-    aria-modal="true"
-    aria-hidden="true"
-    aria-labelledby="signOutModalTitle"
-    hidden
-  >
-    <div class="modal-backdrop" id="signOutModalBackdrop"></div>
-    <div class="confirm-modal-dialog">
-      <div class="confirm-modal-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-          <polyline points="16 17 21 12 16 7" />
-          <line x1="21" y1="12" x2="9" y2="12" />
-        </svg>
-      </div>
-      <div id="signOutPromptBody">
-        <h2 id="signOutModalTitle">Are you sure you want to sign out?</h2>
-        <p>
-          You can sign back in anytime. Your shopping bag, wishlist, and saved orders will stay intact.
-        </p>
-        <div class="confirm-modal-actions">
-          <button type="button" class="btn btn-outline" id="cancelSignOutBtn">
-            Cancel
-          </button>
-          <button type="button" class="btn btn-primary" id="confirmSignOutBtn">
-            Yes, Sign Out
-          </button>
-        </div>
-      </div>
-      <div id="signOutSuccessBody" hidden>
-        <h2 id="signOutSuccessMsg">You have signed out successfully!</h2>
-        <p>Redirecting to the login page...</p>
-      </div>
-    </div>
-  </div>
 
   <script src="js/auth.js"></script>
 </body>

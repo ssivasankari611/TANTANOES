@@ -1304,7 +1304,16 @@
       renderTrendingSection();
     }
 
-    window.addEventListener('pageshow', refreshSharedCartAndWishlist);
+    window.addEventListener('pageshow', (e) => {
+      if (e && e.persisted) {
+        const currentUser = readStorage(STORAGE_KEYS.USER, null);
+        if (!currentUser || typeof currentUser.email !== 'string' || !currentUser.email.trim()) {
+          window.location.replace('login.html');
+          return;
+        }
+      }
+      refreshSharedCartAndWishlist();
+    });
     window.addEventListener('storage', (e) => {
       if (
         e.key === STORAGE_KEYS.CART ||

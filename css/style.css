@@ -2427,6 +2427,11 @@ input[type='search']::-webkit-search-cancel-button {
   color: #ffffff;
 }
 
+.auth-back-pill[hidden],
+.auth-mobile-back[hidden] {
+  display: none !important;
+}
+
 .auth-back-pill {
   padding: 0.48rem 1rem;
   border-radius: var(--radius-pill);
@@ -2510,41 +2515,6 @@ input[type='search']::-webkit-search-cancel-button {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--accent-lavender-deep);
-}
-
-.auth-session-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 1.1rem;
-  margin-bottom: 1.35rem;
-  border-radius: 14px;
-  background-color: var(--bg-lavender-tint);
-  border: 1px solid var(--border-strong);
-}
-
-.auth-session-banner[hidden] {
-  display: none;
-}
-
-.auth-session-label {
-  display: block;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent-lavender-deep);
-}
-
-.auth-session-banner strong {
-  font-size: 0.92rem;
-}
-
-.auth-session-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
 }
 
 /* Tabs */
