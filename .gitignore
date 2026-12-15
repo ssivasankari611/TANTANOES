@@ -1,0 +1,21 @@
+# Dependencies & environment secrets
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+*service-account*.json
+*adminsdk*.json
+
+# Firebase CLI local deploy cache & debug logs
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Temporary files & OS metadata
+*.log
+tmp/
+temp/
+.DS_Store
+Thumbs.db

@@ -10,27 +10,17 @@
   <title>TANTANOES — Contemporary Indian Fashion &amp; Lifestyle</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 
-  <!-- Landing Entry Guard: redirect unauthenticated root visits to login.html -->
+  <!-- Firebase Auth Session Guard: keep content hidden until authStateReady() confirms session -->
   <script>
     (function () {
-      var authenticated = false;
-      try {
-        var rawUser = localStorage.getItem('tantanoes_user');
-        var parsedUser = rawUser ? JSON.parse(rawUser) : null;
-        authenticated = Boolean(
-          parsedUser && typeof parsedUser.email === 'string' && parsedUser.email.trim()
-        );
-      } catch (err) {
-        authenticated = false;
-      }
-      if (!authenticated) {
-        document.documentElement.style.visibility = 'hidden';
-        var path = (window.location && window.location.pathname) || '/';
-        var target = path.endsWith('/') || /\.html?$/i.test(path)
-          ? 'login.html'
-          : path + '/login.html';
-        window.location.replace(target);
-      }
+      document.documentElement.style.visibility = 'hidden';
+      var path = (window.location && window.location.pathname) || '/';
+      var target = path.endsWith('/') || /\.html?$/i.test(path) ? 'login.html' : path + '/login.html';
+      setTimeout(function () {
+        if (!window.__TANTANOES_AUTH_RESOLVED) {
+          window.location.replace(target);
+        }
+      }, 6000);
     })();
   </script>
 
@@ -87,6 +77,15 @@
             <circle cx="24" cy="11.5" r="2" fill="#C8B6E2"/>
           </svg>
           <span class="brand-wordmark">TANTANOES</span>
+        </a>
+
+        <a href="orders.html" class="header-orders-btn" id="ordersNavBtn" aria-label="Orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1.5" />
+            <path d="M9 12h6M9 16h4" />
+          </svg>
+          <span>Orders</span>
         </a>
       </div>
 
@@ -485,6 +484,7 @@
         <div class="footer-col">
           <h3>Client Care</h3>
           <ul>
+            <li><a href="orders.html">Order History</a></li>
             <li><a href="login.html">My Account</a></li>
             <li><a href="cart.html">Shopping Bag</a></li>
             <li><a href="checkout.html">Checkout</a></li>
@@ -596,6 +596,7 @@
       <a href="#promo">Festive Edit</a>
       <a href="#newsletter">Atelier Newsletter</a>
       <hr />
+      <a href="orders.html">Order History</a>
       <a href="login.html">Sign In / Account</a>
       <a href="cart.html">Shopping Bag</a>
       <a href="checkout.html">Checkout</a>
@@ -605,6 +606,7 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
+  <script type="module" src="js/firebase/firebase-bootstrap.js"></script>
   <script src="js/products.js"></script>
   <script src="js/account-menu.js"></script>
   <script src="js/app.js"></script>

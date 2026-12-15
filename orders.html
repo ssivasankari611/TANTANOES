@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Review your current and previous TANTANOES orders, statuses, payment details, and itemised receipts."
+  />
+  <title>Order History — TANTANOES</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Firebase Auth Session Guard: redirect unauthenticated visitors to login.html -->
+  <script>
+    (function () {
+      document.documentElement.style.visibility = 'hidden';
+      var path = (window.location && window.location.pathname) || '/';
+      var target = path.endsWith('/') || /\.html?$/i.test(path) ? 'login.html' : path + '/login.html';
+      setTimeout(function () {
+        if (!window.__TANTANOES_AUTH_RESOLVED) {
+          window.location.replace(target);
+        }
+      }, 6000);
+    })();
+  </script>
+
+  <!-- Modern Luxury Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="orders-body">
+  <!-- Announcement Bar -->
+  <div class="announcement-bar" role="region" aria-label="Order Care">
+    <div class="container announcement-inner">
+      <p class="announcement-text">
+        Complimentary Express Delivery above ₹999 · Track Current &amp; Previous Orders
+      </p>
+    </div>
+  </div>
+
+  <!-- Consistent TANTANOES Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <div class="header-left">
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="ordersMobileMenuBtn"
+          aria-label="Open navigation menu"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
+
+        <a href="index.html" class="brand-logo" aria-label="TANTANOES Home">
+          <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116" />
+            <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7" />
+            <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.14" stroke="#B9A6DC" stroke-width="1.2" />
+            <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <circle cx="24" cy="11.5" r="2" fill="#C8B6E2" />
+          </svg>
+          <span class="brand-wordmark">TANTANOES</span>
+        </a>
+
+        <a href="orders.html" class="header-orders-btn" id="ordersNavBtn" aria-label="Orders" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1.5" />
+            <path d="M9 12h6M9 16h4" />
+          </svg>
+          <span>Orders</span>
+        </a>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="index.html">Homepage</a>
+        <a href="index.html#categories">Categories</a>
+        <a href="index.html#featured">Collection</a>
+        <a href="cart.html">Shopping Bag</a>
+        <a href="checkout.html">Checkout</a>
+      </nav>
+
+      <div class="header-right">
+        <a
+          href="login.html"
+          class="icon-btn"
+          id="accountIndicator"
+          aria-label="Account Menu"
+          title="Account"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 20c1.4-3.7 4.4-5.5 7.5-5.5s6.1 1.8 7.5 5.5" />
+          </svg>
+        </a>
+
+        <a
+          href="index.html#wishlist"
+          class="icon-btn"
+          id="wishlistNavLink"
+          aria-label="Saved Wishlist"
+          title="Saved Wishlist on Storefront"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 20.5s-7-4.35-9.33-8.56C.96 8.85 2.75 5 6.5 5c2.14 0 3.74 1.15 4.5 2.38C11.76 6.15 13.36 5 15.5 5c3.75 0 5.54 3.85 3.83 6.94C19 16.15 12 20.5 12 20.5z" />
+          </svg>
+          <span class="count-badge count-badge-muted is-empty" id="wishlistCountBadge">0</span>
+        </a>
+
+        <a
+          href="cart.html"
+          class="icon-btn cart-btn"
+          aria-label="Shopping Bag"
+          title="Shopping Bag"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M6 8h12l1.2 12H4.8L6 8z" />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+          </svg>
+          <span class="count-badge is-empty" id="cartCountBadge">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <aside class="mobile-nav-drawer" id="ordersMobileNavDrawer" aria-hidden="true" aria-label="Mobile Navigation">
+    <div class="mobile-nav-header">
+      <span class="brand-wordmark">TANTANOES</span>
+      <button type="button" class="icon-btn" id="ordersMobileNavClose" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="mobile-nav-links">
+      <a href="index.html">Homepage</a>
+      <a href="index.html#featured">Explore Collection</a>
+      <a href="orders.html">Order History</a>
+      <a href="cart.html">Shopping Bag</a>
+      <a href="checkout.html">Checkout</a>
+    </nav>
+  </aside>
+
+  <main class="orders-main">
+    <div class="container">
+      <!-- Page Heading -->
+      <div class="orders-page-head">
+        <div>
+          <span class="eyebrow">TANTANOES Client Wardrobe</span>
+          <h1 class="orders-page-title">Order History</h1>
+          <p class="orders-page-desc" id="ordersAccountSubtitle">
+            View current dispatches and previous completed orders linked to your TANTANOES account.
+          </p>
+        </div>
+
+        <div class="orders-head-actions">
+          <button type="button" class="btn btn-outline" id="refreshOrdersBtn">
+            Refresh Orders
+          </button>
+          <a href="index.html#featured" class="btn btn-primary">
+            Continue Shopping
+          </a>
+        </div>
+      </div>
+
+      <!-- Account Order Overview Strip -->
+      <div class="orders-overview-strip" id="ordersOverviewStrip" hidden>
+        <div class="orders-stat-card">
+          <span>Total Orders</span>
+          <strong id="ordersTotalCount">0</strong>
+        </div>
+        <div class="orders-stat-card">
+          <span>Current Orders</span>
+          <strong id="currentOrdersStatCount">0</strong>
+        </div>
+        <div class="orders-stat-card">
+          <span>Previous Orders</span>
+          <strong id="previousOrdersStatCount">0</strong>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <section class="orders-state-card" id="ordersLoadingState" role="status" aria-live="polite">
+        <div class="orders-spinner" aria-hidden="true"></div>
+        <h2>Loading your orders</h2>
+        <p>Retrieving your saved order history securely from Cloud Firestore...</p>
+      </section>
+
+      <!-- Database Error State -->
+      <section class="orders-state-card orders-error-card" id="ordersErrorState" role="alert" hidden>
+        <span class="eyebrow">Unable to Retrieve Orders</span>
+        <h2>Could not load order history</h2>
+        <p id="ordersErrorMessage">
+          We encountered an issue connecting to Cloud Firestore. Please try again.
+        </p>
+        <div class="empty-checkout-actions">
+          <button type="button" class="btn btn-primary" id="retryOrdersBtn">
+            Retry Loading
+          </button>
+          <a href="index.html" class="btn btn-outline">
+            Back to Homepage
+          </a>
+        </div>
+      </section>
+
+      <!-- Empty Order History State -->
+      <section class="empty-cart-panel" id="ordersEmptyState" aria-live="polite" hidden>
+        <div class="empty-cart-illustration" aria-hidden="true">
+          <svg viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="70" r="64" fill="#F3EFFA" stroke="#D7CFE6" stroke-width="1.5" />
+            <rect x="42" y="34" width="56" height="72" rx="10" fill="#FFFFFF" stroke="#121116" stroke-width="2.3" />
+            <line x1="54" y1="54" x2="86" y2="54" stroke="#8C74B8" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="54" y1="68" x2="86" y2="68" stroke="#D7CFE6" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="54" y1="82" x2="74" y2="82" stroke="#D7CFE6" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="eyebrow">No Orders Yet</span>
+        <h2>Your TANTANOES order history is waiting</h2>
+        <p>
+          You have not placed any orders with this account yet. Explore our collection and place an order at checkout to track it here.
+        </p>
+        <div class="empty-checkout-actions">
+          <a href="index.html#featured" class="btn btn-primary">
+            Explore Collection
+          </a>
+          <a href="cart.html" class="btn btn-outline">
+            View Shopping Bag
+          </a>
+        </div>
+      </section>
+
+      <!-- Order Lists (Separated into Current Orders & Previous Orders) -->
+      <div class="orders-sections" id="ordersContent" hidden>
+        <section class="orders-group" id="currentOrdersSection" aria-labelledby="currentOrdersHeading">
+          <div class="orders-group-head">
+            <div>
+              <span class="eyebrow">Active Fulfilment</span>
+              <h2 id="currentOrdersHeading">Current Orders <span class="orders-group-badge" id="currentOrdersBadge">0</span></h2>
+            </div>
+            <p class="orders-group-hint">Statuses: Confirmed · Processing · Shipped</p>
+          </div>
+          <p class="orders-sub-empty" id="currentOrdersEmptyNote" hidden>
+            You have no active orders currently in progress.
+          </p>
+          <div class="orders-list" id="currentOrdersList"></div>
+        </section>
+
+        <section class="orders-group" id="previousOrdersSection" aria-labelledby="previousOrdersHeading">
+          <div class="orders-group-head">
+            <div>
+              <span class="eyebrow">Completed &amp; Closed</span>
+              <h2 id="previousOrdersHeading">Previous Orders <span class="orders-group-badge" id="previousOrdersBadge">0</span></h2>
+            </div>
+            <p class="orders-group-hint">Statuses: Delivered · Cancelled</p>
+          </div>
+          <p class="orders-sub-empty" id="previousOrdersEmptyNote" hidden>
+            No delivered or cancelled orders recorded yet.
+          </p>
+          <div class="orders-list" id="previousOrdersList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Consistent TANTANOES Footer -->
+  <footer class="site-footer site-footer-compact">
+    <div class="container footer-bottom">
+      <div class="footer-compact-brand">
+        <a href="index.html" class="brand-logo brand-logo-inverse" aria-label="TANTANOES Home">
+          <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116" stroke="#C8B6E2" stroke-width="1.5" />
+            <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7" />
+            <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.16" stroke="#B9A6DC" stroke-width="1.2" />
+            <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" />
+            <circle cx="24" cy="11.5" r="2" fill="#C8B6E2" />
+          </svg>
+          <span class="brand-wordmark">TANTANOES</span>
+        </a>
+        <p>© 2026 TANTANOES Lifestyle Pvt. Ltd. · All Prices in INR (₹)</p>
+      </div>
+      <nav class="footer-inline-links" aria-label="Footer Quick Links">
+        <a href="index.html">Homepage</a>
+        <a href="index.html#featured">Collection</a>
+        <a href="orders.html">Order History</a>
+        <a href="cart.html">Shopping Bag</a>
+        <a href="checkout.html">Checkout</a>
+      </nav>
+      <div class="payment-pills" aria-label="Supported payment methods">
+        <span>UPI</span>
+        <span>RuPay</span>
+        <span>Visa</span>
+        <span>Mastercard</span>
+        <span>COD</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/firebase/firebase-bootstrap.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/account-menu.js"></script>
+  <script src="js/orders.js"></script>
+</body>
+</html>

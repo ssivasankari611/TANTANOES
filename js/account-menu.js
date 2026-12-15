@@ -118,6 +118,9 @@
             <span>${escapeHtml(user.email || '')}</span>
           </div>
           <div class="profile-dropdown-actions">
+            <a href="orders.html" class="profile-menu-btn profile-orders-link" id="profileOrdersLink">
+              Order History
+            </a>
             <button type="button" class="profile-menu-btn profile-signout-btn" id="profileSignOutBtn">
               Sign Out
             </button>
@@ -180,20 +183,36 @@
       }, 2600);
     }
 
-    function confirmSignOut() {
-      // Clear ONLY authentication session; preserve cart, wishlist & saved orders
+    async function confirmSignOut() {
+      // Clear ONLY Firebase Auth & UI display cache; preserve cart, wishlist & saved orders
+      if (confirmBtn) confirmBtn.disabled = true;
+      const fb = typeof window !== 'undefined' ? window.TantanoesFirebase : null;
+      if (fb && typeof fb.markSignOutTransition === 'function') {
+        fb.markSignOutTransition(true);
+      }
+
+      try {
+        if (fb && fb.services && fb.services.auth && fb.services.auth.isFirebaseAuthReady()) {
+          await fb.services.auth.signOutFirebaseUser();
+        }
+      } catch {
+        // Fallback to clearing local display session below
+      }
+
       try {
         localStorage.removeItem(STORAGE_KEYS.USER);
+        localStorage.removeItem('tantanoes_users');
       } catch {
         // Ignore storage error gracefully
       }
+
       syncIndicator();
       if (promptBody) promptBody.hidden = true;
       if (successBody) successBody.hidden = false;
       showToastIfAvailable('You have signed out successfully!');
 
       setTimeout(() => {
-        window.location.href = 'login.html';
+        window.location.replace('login.html');
       }, 850);
     }
 
@@ -242,6 +261,7 @@
       closeDropdown();
       syncIndicator();
     });
+    window.addEventListener('tantanoes:user-synced', syncIndicator);
     window.addEventListener('storage', (e) => {
       if (e.key === STORAGE_KEYS.USER) syncIndicator();
     });

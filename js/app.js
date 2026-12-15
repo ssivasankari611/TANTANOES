@@ -1314,6 +1314,7 @@
       }
       refreshSharedCartAndWishlist();
     });
+    window.addEventListener('tantanoes:user-synced', syncUserAccountIndicator);
     window.addEventListener('storage', (e) => {
       if (
         e.key === STORAGE_KEYS.CART ||

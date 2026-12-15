@@ -10,6 +10,20 @@
   <title>Checkout — TANTANOES</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 
+  <!-- Firebase Auth Session Guard: redirect unauthenticated visitors to login.html -->
+  <script>
+    (function () {
+      document.documentElement.style.visibility = 'hidden';
+      var path = (window.location && window.location.pathname) || '/';
+      var target = path.endsWith('/') || /\.html?$/i.test(path) ? 'login.html' : path + '/login.html';
+      setTimeout(function () {
+        if (!window.__TANTANOES_AUTH_RESOLVED) {
+          window.location.replace(target);
+        }
+      }, 6000);
+    })();
+  </script>
+
   <!-- Modern Luxury Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -57,13 +71,21 @@
           </svg>
           <span class="brand-wordmark">TANTANOES</span>
         </a>
+
+        <a href="orders.html" class="header-orders-btn" id="ordersNavBtn" aria-label="Orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1.5" />
+            <path d="M9 12h6M9 16h4" />
+          </svg>
+          <span>Orders</span>
+        </a>
       </div>
 
       <nav class="main-nav" aria-label="Primary Navigation">
         <a href="index.html">Homepage</a>
         <a href="index.html#categories">Categories</a>
         <a href="index.html#featured">Collection</a>
-        <a href="login.html">Account</a>
         <a href="cart.html">Shopping Bag</a>
         <a href="checkout.html" aria-current="page">Checkout</a>
       </nav>
@@ -120,6 +142,7 @@
     <nav class="mobile-nav-links">
       <a href="index.html">Homepage</a>
       <a href="index.html#featured">Explore Collection</a>
+      <a href="orders.html">Order History</a>
       <a href="login.html">Sign In / Account</a>
       <a href="cart.html">Shopping Bag</a>
       <a href="checkout.html">Checkout</a>
@@ -183,6 +206,9 @@
         <div class="saved-orders-box" id="savedOrdersBox" hidden>
           <h3>Recent Orders</h3>
           <div class="saved-orders-list" id="savedOrdersList"></div>
+          <div style="margin-top: 1rem;">
+            <a href="orders.html" class="btn btn-outline">View Full Order History</a>
+          </div>
         </div>
       </section>
 
@@ -210,7 +236,7 @@
                   type="text"
                   id="fullName"
                   name="fullName"
-                  placeholder="e.g. Aarav Sharma"
+                  placeholder="Your name"
                   autocomplete="name"
                   required
                 />
@@ -225,7 +251,7 @@
                     type="tel"
                     id="mobileNumber"
                     name="mobileNumber"
-                    placeholder="9876543210"
+                    placeholder="Your mobile number"
                     maxlength="10"
                     inputmode="numeric"
                     autocomplete="tel-national"
@@ -241,7 +267,7 @@
                   type="email"
                   id="emailAddress"
                   name="emailAddress"
-                  placeholder="you@example.com"
+                  placeholder="Your email address"
                   autocomplete="email"
                   required
                 />
@@ -254,7 +280,7 @@
                   type="text"
                   id="houseFlat"
                   name="houseFlat"
-                  placeholder="e.g. Flat 402, Lavender Heights"
+                  placeholder="Enter your delivery address"
                   autocomplete="address-line1"
                   required
                 />
@@ -267,7 +293,7 @@
                   type="text"
                   id="streetArea"
                   name="streetArea"
-                  placeholder="e.g. Bandra West, Linking Road"
+                  placeholder="Enter street and area"
                   autocomplete="address-line2"
                   required
                 />
@@ -280,7 +306,7 @@
                   type="text"
                   id="landmark"
                   name="landmark"
-                  placeholder="e.g. Near Botanical Garden"
+                  placeholder="Enter nearby landmark"
                 />
               </div>
 
@@ -290,7 +316,7 @@
                   type="text"
                   id="city"
                   name="city"
-                  placeholder="e.g. Mumbai"
+                  placeholder="Enter your city"
                   autocomplete="address-level2"
                   required
                 />
@@ -342,7 +368,7 @@
                   type="text"
                   id="pinCode"
                   name="pinCode"
-                  placeholder="400050"
+                  placeholder="Enter your PIN code"
                   maxlength="6"
                   inputmode="numeric"
                   autocomplete="postal-code"
@@ -513,6 +539,9 @@
           </div>
 
           <div class="confirmation-actions">
+            <a href="orders.html" class="btn btn-outline" id="confirmOrdersBtn">
+              View Order History
+            </a>
             <a href="index.html" class="btn btn-primary" id="confirmContinueBtn">
               Continue Shopping
             </a>
@@ -555,7 +584,7 @@
       <nav class="footer-inline-links" aria-label="Footer Quick Links">
         <a href="index.html">Homepage</a>
         <a href="index.html#featured">Collection</a>
-        <a href="login.html">Account</a>
+        <a href="orders.html">Order History</a>
         <a href="cart.html">Shopping Bag</a>
         <a href="checkout.html">Checkout</a>
       </nav>
@@ -572,6 +601,7 @@
   <!-- Toast Notification -->
   <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
+  <script type="module" src="js/firebase/firebase-bootstrap.js"></script>
   <script src="js/products.js"></script>
   <script src="js/account-menu.js"></script>
   <script src="js/checkout.js"></script>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Sign in or create your TANTANOES account to manage your shopping bag, wishlist, and curated Indian fashion orders."
+  />
+  <title>Sign In &amp; Register — TANTANOES</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Pre-render FOUC guard while Firebase authStateReady() confirms session -->
+  <script>
+    (function () {
+      try {
+        var rawUser = localStorage.getItem('tantanoes_user');
+        var parsedUser = rawUser ? JSON.parse(rawUser) : null;
+        if (parsedUser && typeof parsedUser.email === 'string' && parsedUser.email.trim()) {
+          document.documentElement.style.visibility = 'hidden';
+          setTimeout(function () {
+            if (!window.__TANTANOES_AUTH_RESOLVED) {
+              document.documentElement.style.visibility = '';
+            }
+          }, 3000);
+        }
+      } catch (err) {
+        // Ignore storage errors gracefully
+      }
+    })();
+  </script>
+
+  <!-- Modern Luxury Typography (shared with homepage) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <div class="auth-layout">
+      <!-- LEFT COLUMN: Fashion Editorial Showcase -->
+      <section class="auth-showcase" aria-label="TANTANOES Brand Showcase">
+        <img
+          src="assets/login-editorial.jpg"
+          alt="International fashion campaign model wearing a structured pastel coat and blush crossbody bag"
+          class="auth-showcase-img"
+        />
+        <div class="auth-showcase-scrim" aria-hidden="true"></div>
+
+        <div class="auth-showcase-inner">
+          <div class="auth-showcase-top">
+            <a href="index.html" class="brand-logo brand-logo-inverse auth-brand" aria-label="TANTANOES Homepage">
+              <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116" stroke="#C8B6E2" stroke-width="1.5"/>
+                <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.16" stroke="#B9A6DC" stroke-width="1.2"/>
+                <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+                <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+                <circle cx="24" cy="11.5" r="2" fill="#C8B6E2"/>
+              </svg>
+              <span class="brand-wordmark">TANTANOES</span>
+            </a>
+            <a href="index.html" class="auth-back-pill" id="authBackDesktop" hidden>← Back to Store</a>
+          </div>
+
+          <div class="auth-showcase-copy">
+            <span class="eyebrow auth-eyebrow">TANTANOES Account</span>
+            <h1 class="auth-hero-heading">Fashion That<br /><em>Defines You.</em></h1>
+            <p class="auth-hero-desc">
+              Sign in or create an account to save favourite items, manage your shopping bag, and enjoy faster checkout across every order.
+            </p>
+            <div class="auth-perks">
+              <span>Saved Wishlist</span>
+              <span>·</span>
+              <span>Easy Bag Sync</span>
+              <span>·</span>
+              <span>Smooth Checkout</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Login & Registration Forms -->
+      <section class="auth-panel" aria-label="Account Authentication">
+        <div class="auth-card">
+          <div class="auth-mobile-header">
+            <a href="index.html" class="brand-logo" aria-label="TANTANOES Homepage">
+              <svg class="brand-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="43" height="43" rx="13" fill="#121116"/>
+                <rect x="6" y="6" width="36" height="36" rx="10" stroke="#C8B6E2" stroke-width="1.25" stroke-opacity="0.7"/>
+                <path d="M24 10.5L34.5 21L24 31.5L13.5 21L24 10.5Z" fill="#EFE9FA" fill-opacity="0.14" stroke="#B9A6DC" stroke-width="1.2"/>
+                <path d="M14 16H34" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+                <path d="M24 16V35.5" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/>
+                <circle cx="24" cy="11.5" r="2" fill="#C8B6E2"/>
+              </svg>
+              <span class="brand-wordmark">TANTANOES</span>
+            </a>
+            <a href="index.html" class="auth-mobile-back" id="authBackMobile" hidden>Storefront →</a>
+          </div>
+
+          <!-- Mode Tabs -->
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button
+              type="button"
+              class="auth-tab is-active"
+              id="tabLogin"
+              role="tab"
+              aria-selected="true"
+              aria-controls="loginForm"
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              class="auth-tab"
+              id="tabRegister"
+              role="tab"
+              aria-selected="false"
+              aria-controls="registerForm"
+            >
+              Create Account
+            </button>
+          </div>
+
+          <!-- Global Status Message -->
+          <div class="auth-alert" id="authAlert" role="status" aria-live="polite" hidden></div>
+
+          <!-- LOGIN FORM -->
+          <form class="auth-form" id="loginForm" novalidate>
+            <div class="auth-form-head">
+              <span class="eyebrow">Account Access</span>
+              <h2>Welcome Back</h2>
+              <p>Sign in with your email and password to manage your saved items and shopping bag.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="loginEmail">Email Address</label>
+              <input
+                type="email"
+                id="loginEmail"
+                name="email"
+                class="form-control"
+                placeholder="Your email address"
+                autocomplete="email"
+                required
+              />
+              <span class="field-error" id="loginEmailError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <div class="password-field">
+                <input
+                  type="password"
+                  id="loginPassword"
+                  name="password"
+                  class="form-control"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-password-btn"
+                  data-toggle-target="loginPassword"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <span class="field-error" id="loginPasswordError"></span>
+            </div>
+
+            <div class="auth-form-row">
+              <label class="checkbox-label" for="rememberMe">
+                <input type="checkbox" id="rememberMe" name="rememberMe" />
+                <span>Remember me</span>
+              </label>
+
+              <button type="button" class="auth-text-link" id="forgotPasswordLink">
+                Forgot password?
+              </button>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full auth-submit-btn">
+              Login to Account
+            </button>
+
+            <p class="auth-switch-copy">
+              New to TANTANOES?
+              <button type="button" class="auth-switch-link" id="switchToRegisterBtn">
+                Create an account
+              </button>
+            </p>
+          </form>
+
+          <!-- REGISTRATION FORM -->
+          <form class="auth-form" id="registerForm" novalidate hidden>
+            <div class="auth-form-head">
+              <span class="eyebrow">New Customer</span>
+              <h2>Create Account</h2>
+              <p>Create an account to save items to your wishlist and place orders easily.</p>
+            </div>
+
+            <div class="form-group">
+              <label for="regName">Full Name</label>
+              <input
+                type="text"
+                id="regName"
+                name="fullName"
+                class="form-control"
+                placeholder="Your name"
+                autocomplete="name"
+                required
+              />
+              <span class="field-error" id="regNameError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="regEmail">Email Address</label>
+              <input
+                type="email"
+                id="regEmail"
+                name="email"
+                class="form-control"
+                placeholder="Your email address"
+                autocomplete="email"
+                required
+              />
+              <span class="field-error" id="regEmailError"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="regMobile">Indian Mobile Number</label>
+              <input
+                type="tel"
+                id="regMobile"
+                name="mobile"
+                class="form-control"
+                placeholder="Your mobile number"
+                autocomplete="tel"
+                required
+              />
+              <span class="field-error" id="regMobileError"></span>
+            </div>
+
+            <div class="form-row-two">
+              <div class="form-group">
+                <label for="regPassword">Password</label>
+                <div class="password-field">
+                  <input
+                    type="password"
+                    id="regPassword"
+                    name="password"
+                    class="form-control"
+                    placeholder="Enter your password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="toggle-password-btn"
+                    data-toggle-target="regPassword"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+                <span class="field-error" id="regPasswordError"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="regConfirmPassword">Confirm Password</label>
+                <div class="password-field">
+                  <input
+                    type="password"
+                    id="regConfirmPassword"
+                    name="confirmPassword"
+                    class="form-control"
+                    placeholder="Re-enter password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="toggle-password-btn"
+                    data-toggle-target="regConfirmPassword"
+                    aria-label="Show confirm password"
+                    aria-pressed="false"
+                  >
+                    Show
+                  </button>
+                </div>
+                <span class="field-error" id="regConfirmPasswordError"></span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full auth-submit-btn">
+              Create Account
+            </button>
+
+            <p class="auth-switch-copy">
+              Already have an account?
+              <button type="button" class="auth-switch-link" id="switchToLoginBtn">
+                Sign in here
+              </button>
+            </p>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/firebase/firebase-bootstrap.js"></script>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

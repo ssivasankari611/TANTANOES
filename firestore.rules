@@ -1,0 +1,310 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model (TANTANOES E-Commerce Storefront)
+    // ===============================================================
+    // users/{uid}                 : owner get/create/update; no password/token fields; role == 'customer'
+    // users/{uid}/orders/{orderId}: owner get/list/create; immutable demo orders; no sensitive payment fields
+    // carts/{uid}                 : owner read/write
+    // wishlists/{uid}             : owner read/write
+    // products/{productId}        : authenticated read; active-admin write via roles/{uid}
+    // roles/{uid}                 : owner single-doc get; zero client writes
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/roles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.isActive == true &&
+        get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isPosStr(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isNum(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isRecent(timeVal) {
+      return timeVal is timestamp &&
+        timeVal >= request.time - duration.value(5, 'm') &&
+        timeVal <= request.time + duration.value(5, 'm');
+    }
+
+    // ===============================================================
+    // Lean Domain Validators (Designed well under 1000 CEL ops)
+    // ===============================================================
+
+    function isValidAddress(addr) {
+      return addr is map &&
+        addr.keys().hasOnly(['houseFlat', 'streetArea', 'landmark', 'city', 'state', 'pinCode']) &&
+        isPosStr(addr.houseFlat, 160) &&
+        isPosStr(addr.streetArea, 200) &&
+        isStr(addr.get('landmark', ''), 160) &&
+        isPosStr(addr.city, 100) &&
+        isPosStr(addr.state, 100) &&
+        addr.pinCode is string && addr.pinCode.size() >= 4 && addr.pinCode.size() <= 12;
+    }
+
+    function isValidUserPreferences(prefs) {
+      return prefs is map &&
+        prefs.keys().hasOnly(['newsletterSubscribed', 'currency']) &&
+        prefs.get('newsletterSubscribed', false) is bool &&
+        prefs.get('currency', 'INR') == 'INR';
+    }
+
+    function isValidUser(data, uid) {
+      return data.keys().hasOnly([
+          'uid', 'name', 'email', 'mobile', 'role',
+          'defaultAddress', 'preferences', 'createdAt', 'updatedAt', 'lastLoginAt'
+        ]) &&
+        data.uid == uid && uid.size() <= 128 &&
+        isPosStr(data.name, 120) &&
+        isValidEmail(data.email) &&
+        isStr(data.get('mobile', ''), 20) &&
+        data.role == 'customer' &&
+        (data.get('defaultAddress', null) == null || isValidAddress(data.defaultAddress)) &&
+        (!('preferences' in data) || isValidUserPreferences(data.preferences)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (!('lastLoginAt' in data) || data.lastLoginAt is timestamp);
+    }
+
+    function isValidLineItem(item) {
+      return item is map &&
+        item.keys().hasOnly([
+          'productId', 'id', 'name', 'image', 'category', 'categoryLabel',
+          'size', 'color', 'unitPrice', 'originalPrice', 'qty', 'lineTotal', 'addedAt'
+        ]) &&
+        ('productId' in item || 'id' in item) &&
+        isPosStr(item.get('productId', 'x'), 80) &&
+        isPosStr(item.get('id', 'x'), 80) &&
+        isStr(item.get('name', ''), 200) &&
+        isStr(item.get('image', ''), 500) &&
+        isStr(item.get('category', ''), 60) &&
+        isStr(item.get('categoryLabel', ''), 80) &&
+        isStr(item.get('size', ''), 40) &&
+        isStr(item.get('color', ''), 60) &&
+        isNum(item.get('unitPrice', 0), 0, 10000000) &&
+        isNum(item.get('originalPrice', 0), 0, 10000000) &&
+        isNum(item.get('qty', 1), 1, 100) &&
+        isNum(item.get('lineTotal', 0), 0, 100000000) &&
+        (!('addedAt' in item) || item.addedAt is timestamp || item.addedAt is int || isStr(item.addedAt, 40));
+    }
+
+    function isValidOrderSummary(s) {
+      return s is map &&
+        s.keys().hasOnly([
+          'totalItems', 'subtotal', 'mrpSavings', 'promoCode',
+          'promoDiscount', 'deliveryCharge', 'isFreeDelivery',
+          'estimatedTax', 'finalTotal', 'currency'
+        ]) &&
+        isNum(s.totalItems, 0, 1000) &&
+        isNum(s.subtotal, 0, 100000000) &&
+        isNum(s.finalTotal, 0, 100000000) &&
+        isNum(s.get('mrpSavings', 0), 0, 100000000) &&
+        (s.get('promoCode', null) == null || isStr(s.promoCode, 32)) &&
+        isNum(s.get('promoDiscount', 0), 0, 100000000) &&
+        isNum(s.get('deliveryCharge', 0), 0, 100000) &&
+        s.get('isFreeDelivery', false) is bool &&
+        isNum(s.get('estimatedTax', 0), 0, 100000000) &&
+        s.get('currency', 'INR') == 'INR';
+    }
+
+    function isValidOrder(data, uid, orderId) {
+      return data.keys().hasOnly([
+          'orderId', 'userId', 'status', 'customerName', 'email', 'mobile',
+          'address', 'paymentMethod', 'paymentLabel', 'paymentMode',
+          'items', 'summary', 'createdAt', 'updatedAt'
+        ]) &&
+        data.orderId == orderId && orderId.size() <= 64 &&
+        data.userId == uid && uid.size() <= 128 &&
+        data.status == 'Confirmed' &&
+        isPosStr(data.customerName, 120) &&
+        isValidEmail(data.email) &&
+        data.mobile is string && data.mobile.size() >= 8 && data.mobile.size() <= 20 &&
+        isValidAddress(data.address) &&
+        data.paymentMethod in ['cod', 'upi', 'card'] &&
+        isStr(data.get('paymentLabel', ''), 80) &&
+        data.paymentMode == 'demo' &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+        isValidLineItem(data.items[0]) &&
+        isValidOrderSummary(data.summary) &&
+        isRecent(data.createdAt) &&
+        isRecent(data.updatedAt);
+    }
+
+    function isValidCart(data, uid) {
+      return data.keys().hasOnly(['userId', 'items', 'promoCode', 'currency', 'updatedAt']) &&
+        data.userId == uid && uid.size() <= 128 &&
+        data.items is list && data.items.size() <= 50 &&
+        (data.items.size() == 0 || isValidLineItem(data.items[0])) &&
+        (data.get('promoCode', null) == null || isStr(data.promoCode, 32)) &&
+        data.get('currency', 'INR') == 'INR' &&
+        isRecent(data.updatedAt);
+    }
+
+    function isValidWishlistItem(item) {
+      return isPosStr(item, 80) ||
+        (item is map &&
+         item.keys().hasOnly(['productId', 'id', 'size', 'color', 'addedAt']) &&
+         ('productId' in item || 'id' in item) &&
+         isPosStr(item.get('productId', 'x'), 80) &&
+         isPosStr(item.get('id', 'x'), 80) &&
+         isStr(item.get('size', ''), 40) &&
+         isStr(item.get('color', ''), 60) &&
+         (!('addedAt' in item) || item.addedAt is timestamp || item.addedAt is int || isStr(item.addedAt, 40)));
+    }
+
+    function isValidWishlist(data, uid) {
+      return data.keys().hasOnly(['userId', 'items', 'updatedAt']) &&
+        data.userId == uid && uid.size() <= 128 &&
+        data.items is list && data.items.size() <= 50 &&
+        (data.items.size() == 0 || isValidWishlistItem(data.items[0])) &&
+        isRecent(data.updatedAt);
+    }
+
+    function isValidColorSwatch(swatch) {
+      return swatch is map &&
+        swatch.keys().hasOnly(['name', 'hex']) &&
+        isPosStr(swatch.name, 60) &&
+        swatch.hex is string && swatch.hex.size() >= 4 && swatch.hex.size() <= 20;
+    }
+
+    function isValidProduct(data, productId) {
+      return data.keys().hasOnly([
+          'id', 'name', 'category', 'categoryLabel', 'craft',
+          'price', 'originalPrice', 'discount', 'rating', 'ratingCount',
+          'badge', 'trending', 'arrivalOrder', 'sizes', 'color', 'colorHex',
+          'colors', 'image', 'description', 'stockCount', 'isActive',
+          'currency', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == productId && productId.size() <= 80 &&
+        isPosStr(data.name, 160) &&
+        data.category in ['mens', 'womens', 'footwear', 'accessories', 'beauty'] &&
+        isNum(data.price, 0, 10000000) &&
+        data.isActive is bool &&
+        isStr(data.get('categoryLabel', ''), 80) &&
+        isStr(data.get('craft', ''), 200) &&
+        isNum(data.get('originalPrice', 0), 0, 10000000) &&
+        isNum(data.get('discount', 0), 0, 100) &&
+        isNum(data.get('rating', 0), 0, 5) &&
+        isNum(data.get('ratingCount', 0), 0, 10000000) &&
+        isStr(data.get('badge', ''), 60) &&
+        data.get('trending', false) is bool &&
+        isNum(data.get('arrivalOrder', 0), 0, 1000000) &&
+        (!('sizes' in data) || (data.sizes is list && data.sizes.size() <= 20 && (data.sizes.size() == 0 || isPosStr(data.sizes[0], 30)))) &&
+        isStr(data.get('color', ''), 60) &&
+        isStr(data.get('colorHex', ''), 20) &&
+        (!('colors' in data) || (data.colors is list && data.colors.size() <= 20 && (data.colors.size() == 0 || isValidColorSwatch(data.colors[0])))) &&
+        isStr(data.get('image', ''), 500) &&
+        isStr(data.get('description', ''), 2000) &&
+        isNum(data.get('stockCount', 0), 0, 1000000) &&
+        data.get('currency', 'INR') == 'INR' &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Customer profiles: owner-only get/create/update; no cross-user list; no client delete
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid) &&
+        isValidUser(request.resource.data, uid) &&
+        isRecent(request.resource.data.createdAt) &&
+        isRecent(request.resource.data.updatedAt) &&
+        (!('lastLoginAt' in request.resource.data) || isRecent(request.resource.data.lastLoginAt));
+      allow update: if isOwner(uid) &&
+        isValidUser(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['uid', 'email', 'createdAt', 'role']) &&
+        isRecent(request.resource.data.updatedAt) &&
+        (!('lastLoginAt' in request.resource.data.diff(resource.data).affectedKeys()) ||
+          isRecent(request.resource.data.lastLoginAt));
+      allow delete: if false;
+
+      // Placed orders subcollection: owner-only get/list/create; immutable after creation
+      match /orders/{orderId} {
+        allow get, list: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+          isValidOrder(request.resource.data, uid, orderId);
+        allow update, delete: if false;
+      }
+    }
+
+    // Per-user persistent shopping carts
+    match /carts/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidCart(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+        isValidCart(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['userId']);
+      allow delete: if isOwner(uid);
+    }
+
+    // Per-user saved wishlists
+    match /wishlists/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidWishlist(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+        isValidWishlist(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['userId']);
+      allow delete: if isOwner(uid);
+    }
+
+    // Storefront product catalogue: authenticated read-only; active-admin write only
+    match /products/{productId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() &&
+        isValidProduct(request.resource.data, productId) &&
+        (!('createdAt' in request.resource.data) || isRecent(request.resource.data.createdAt)) &&
+        (!('updatedAt' in request.resource.data) || isRecent(request.resource.data.updatedAt));
+      allow update: if isAdmin() &&
+        isValidProduct(request.resource.data, productId) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+        (!('updatedAt' in request.resource.data) || isRecent(request.resource.data.updatedAt));
+      allow delete: if isAdmin();
+    }
+
+    // Admin RBAC lookup documents: owner-only single-doc read; zero client writes
+    match /roles/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // Explicitly deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

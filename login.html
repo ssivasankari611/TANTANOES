@@ -10,7 +10,7 @@
   <title>Sign In &amp; Register — TANTANOES</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
 
-  <!-- Session check: signed-in users visiting login.html go directly to homepage -->
+  <!-- Pre-render FOUC guard while Firebase authStateReady() confirms session -->
   <script>
     (function () {
       try {
@@ -18,7 +18,11 @@
         var parsedUser = rawUser ? JSON.parse(rawUser) : null;
         if (parsedUser && typeof parsedUser.email === 'string' && parsedUser.email.trim()) {
           document.documentElement.style.visibility = 'hidden';
-          window.location.replace('index.html');
+          setTimeout(function () {
+            if (!window.__TANTANOES_AUTH_RESOLVED) {
+              document.documentElement.style.visibility = '';
+            }
+          }, 3000);
         }
       } catch (err) {
         // Ignore storage errors gracefully
@@ -140,7 +144,7 @@
                 id="loginEmail"
                 name="email"
                 class="form-control"
-                placeholder="ananya@example.in"
+                placeholder="Your email address"
                 autocomplete="email"
                 required
               />
@@ -210,7 +214,7 @@
                 id="regName"
                 name="fullName"
                 class="form-control"
-                placeholder="Ananya Sharma"
+                placeholder="Your name"
                 autocomplete="name"
                 required
               />
@@ -224,7 +228,7 @@
                 id="regEmail"
                 name="email"
                 class="form-control"
-                placeholder="ananya@example.in"
+                placeholder="Your email address"
                 autocomplete="email"
                 required
               />
@@ -238,7 +242,7 @@
                 id="regMobile"
                 name="mobile"
                 class="form-control"
-                placeholder="+91 98765 43210"
+                placeholder="Your mobile number"
                 autocomplete="tel"
                 required
               />
@@ -254,7 +258,7 @@
                     id="regPassword"
                     name="password"
                     class="form-control"
-                    placeholder="Min. 6 characters"
+                    placeholder="Enter your password"
                     autocomplete="new-password"
                     required
                   />
@@ -313,6 +317,7 @@
     </div>
   </main>
 
-  <script src="js/auth.js"></script>
+  <script type="module" src="js/firebase/firebase-bootstrap.js"></script>
+  <script type="module" src="js/auth.js"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 /**
- * TANTANOES — Checkout & Demo Order Placement Controller
- * Reuses LocalStorage state from index.html & cart.html (tantanoes_cart, tantanoes_promo,
- * tantanoes_wishlist, tantanoes_user) and saves confirmed demo orders in tantanoes_orders.
- * No real payment gateways or sensitive payment credentials are collected or stored.
+ * TANTANOES — Checkout & Order Placement Controller (Cloud Firestore Integrated)
+ * Reuses active cart/wishlist/promo state and saves confirmed orders directly
+ * under `users/{uid}/orders/{orderId}` in Cloud Firestore (not permanent LocalStorage).
+ * Clears the shopping bag ONLY after Firestore persistence succeeds.
  */
 
 (function () {
@@ -13,8 +13,8 @@
     WISHLIST: 'tantanoes_wishlist',
     PROMO: 'tantanoes_promo',
     USER: 'tantanoes_user',
-    ORDERS: 'tantanoes_orders',
-    LAST_ORDER: 'tantanoes_last_order'
+    LEGACY_ORDERS: 'tantanoes_orders',
+    LEGACY_LAST_ORDER: 'tantanoes_last_order'
   };
 
   // Exact same pricing constants as js/cart.js
@@ -41,7 +41,9 @@
     promoCode: null,
     paymentMethod: '',
     isPlacingOrder: false,
-    activeOrderId: null
+    activeOrderId: null,
+    ordersCache: [],
+    ordersLoaded: false
   };
 
   /* ------------------------------------------------------------------
@@ -97,9 +99,20 @@
     return num;
   }
 
-  function formatOrderDate(isoString) {
+  function resolveOrderDate(value) {
+    if (!value) return new Date();
+    if (typeof value.toDate === 'function') return value.toDate();
+    if (typeof value === 'object' && typeof value.seconds === 'number') {
+      return new Date(value.seconds * 1000);
+    }
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  }
+
+  function formatOrderDate(rawValue) {
     try {
-      return new Date(isoString).toLocaleString('en-IN', {
+      const date = resolveOrderDate(rawValue);
+      return date.toLocaleString('en-IN', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
@@ -107,7 +120,7 @@
         minute: '2-digit'
       });
     } catch {
-      return isoString;
+      return String(rawValue || '—');
     }
   }
 
@@ -217,6 +230,7 @@
 
       itemSnapshots.push({
         id: product.id,
+        productId: product.id,
         name: product.name,
         categoryLabel: product.categoryLabel,
         image: product.image,
@@ -224,6 +238,7 @@
         color: entry.color,
         qty: entry.qty,
         unitPrice: product.price,
+        originalPrice: mrp,
         lineTotal
       });
     });
@@ -257,13 +272,67 @@
   }
 
   function getSavedOrders() {
-    const list = readStorage(STORAGE_KEYS.ORDERS, []);
-    return Array.isArray(list) ? list : [];
+    return Array.isArray(state.ordersCache) ? state.ordersCache : [];
   }
 
   function findOrderById(orderId) {
     if (!orderId) return null;
     return getSavedOrders().find((o) => o && o.orderId === orderId) || null;
+  }
+
+  async function resolveAuthenticatedFirebaseUser() {
+    const fb = typeof window !== 'undefined' ? window.TantanoesFirebase : null;
+    if (!fb || !fb.services || !fb.services.auth) return null;
+    const current = fb.services.auth.getCurrentAuthUser();
+    if (current) return current;
+    if (typeof fb.services.auth.waitForAuthReady === 'function') {
+      try {
+        return await fb.services.auth.waitForAuthReady();
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  async function loadUserOrdersFromFirestore() {
+    removeStorage(STORAGE_KEYS.LEGACY_ORDERS);
+    removeStorage(STORAGE_KEYS.LEGACY_LAST_ORDER);
+
+    const fb = typeof window !== 'undefined' ? window.TantanoesFirebase : null;
+    if (!fb || !fb.services || !fb.services.firestore || !fb.services.firestore.isFirestoreReady()) {
+      return [];
+    }
+
+    const user = await resolveAuthenticatedFirebaseUser();
+    if (!user || !user.uid) return [];
+
+    try {
+      const remoteOrders = await fb.services.firestore.getUserOrders(user.uid);
+      state.ordersCache = Array.isArray(remoteOrders)
+        ? remoteOrders.map((o) => ({
+            ...o,
+            formattedDate: o.formattedDate || formatOrderDate(o.createdAt)
+          }))
+        : [];
+      state.ordersLoaded = true;
+
+      const hashId = readOrderIdFromHash();
+      if (hashId && !findOrderById(hashId)) {
+        const directOrder = await fb.services.firestore.getUserOrderById(user.uid, hashId);
+        if (directOrder) {
+          state.ordersCache.unshift({
+            ...directOrder,
+            formattedDate: directOrder.formattedDate || formatOrderDate(directOrder.createdAt)
+          });
+        }
+      }
+      renderPageView();
+      return state.ordersCache;
+    } catch {
+      state.ordersLoaded = false;
+      return [];
+    }
   }
 
   function readOrderIdFromHash() {
@@ -568,7 +637,9 @@
     }
 
     if (els.confirmOrderId) els.confirmOrderId.textContent = order.orderId;
-    if (els.confirmOrderDate) els.confirmOrderDate.textContent = order.formattedDate;
+    if (els.confirmOrderDate) {
+      els.confirmOrderDate.textContent = order.formattedDate || formatOrderDate(order.createdAt);
+    }
     if (els.confirmPaymentMethod) {
       els.confirmPaymentMethod.textContent = order.paymentLabel;
     }
@@ -664,10 +735,15 @@
   }
 
   /* ------------------------------------------------------------------
-     Order Placement
+     Order Placement (Saves to Firestore `users/{uid}/orders/{orderId}`)
   ------------------------------------------------------------------ */
-  function placeOrder() {
+  async function placeOrder() {
     if (state.isPlacingOrder) return null;
+
+    if (els.checkoutFormError) {
+      els.checkoutFormError.hidden = true;
+      els.checkoutFormError.textContent = '';
+    }
 
     // 1. Always re-verify cart contains products
     loadStateFromStorage();
@@ -688,23 +764,45 @@
       return null;
     }
 
+    // 3. Verify authenticated user & Firestore availability before mutating cart
+    const fb = typeof window !== 'undefined' ? window.TantanoesFirebase : null;
+    const authUser = await resolveAuthenticatedFirebaseUser();
+    if (!authUser || !authUser.uid) {
+      if (els.checkoutFormError) {
+        els.checkoutFormError.textContent = 'Please sign in to your account before placing an order.';
+        els.checkoutFormError.hidden = false;
+      }
+      showToast('Session required. Redirecting to sign in...');
+      return null;
+    }
+
+    if (!fb || !fb.services || !fb.services.firestore || !fb.services.firestore.isFirestoreReady()) {
+      if (els.checkoutFormError) {
+        els.checkoutFormError.textContent =
+          'Cloud Firestore service is unavailable right now. Your shopping bag is safe — please try again.';
+        els.checkoutFormError.hidden = false;
+      }
+      showToast('Unable to connect to order service. Please try again.');
+      return null;
+    }
+
     state.isPlacingOrder = true;
     if (els.placeOrderBtn) {
       els.placeOrderBtn.disabled = true;
+      els.placeOrderBtn.textContent = 'Saving Order...';
     }
 
     try {
-      // 3. Build order summary using exact cart pricing rules
+      // 4. Build order summary using exact cart pricing rules
       const summary = calculateOrderSummary();
       const existingOrders = getSavedOrders();
       const orderId = generateUniqueOrderId(existingOrders);
-      const createdAt = new Date().toISOString();
+      const localPlacedIso = new Date().toISOString();
       const method = state.paymentMethod;
 
-      const orderRecord = {
+      const orderPayload = {
         orderId,
-        createdAt,
-        formattedDate: formatOrderDate(createdAt),
+        userId: authUser.uid,
         status: 'Confirmed',
         customerName: result.values.fullName,
         mobile: result.values.mobileNumber,
@@ -719,6 +817,7 @@
         },
         paymentMethod: method,
         paymentLabel: PAYMENT_LABELS[method],
+        paymentMode: 'demo',
         items: summary.items,
         summary: {
           totalItems: summary.totalItems,
@@ -729,33 +828,57 @@
           deliveryCharge: summary.deliveryCharge,
           isFreeDelivery: summary.isFreeDelivery,
           estimatedTax: summary.estimatedTax,
-          finalTotal: summary.finalTotal
+          finalTotal: summary.finalTotal,
+          currency: 'INR'
         }
       };
 
-      // 4. Persist order FIRST, then clear cart only after successful order save
-      const updatedOrders = [orderRecord, ...existingOrders].slice(0, 25);
-      writeStorage(STORAGE_KEYS.ORDERS, updatedOrders);
-      writeStorage(STORAGE_KEYS.LAST_ORDER, orderRecord);
+      // 5. Persist order to Cloud Firestore `users/{uid}/orders/{orderId}` FIRST
+      const savedOrder = await fb.services.firestore.saveUserOrder(authUser.uid, orderPayload);
+      const displayOrder = {
+        ...savedOrder,
+        createdAt: localPlacedIso,
+        formattedDate: formatOrderDate(localPlacedIso)
+      };
 
+      state.ordersCache = [
+        displayOrder,
+        ...existingOrders.filter((o) => o && o.orderId !== displayOrder.orderId)
+      ];
+      state.ordersLoaded = true;
+
+      // 6. Clear cart ONLY after Firestore persistence has succeeded
       state.cart = [];
       state.promoCode = null;
       writeStorage(STORAGE_KEYS.CART, []);
       removeStorage(STORAGE_KEYS.PROMO);
 
-      // 5. Persist confirmation view across page refreshes via URL hash
+      // 7. Persist confirmation view across page refreshes via URL hash (loaded from Firestore)
       if (window.location) {
         window.location.hash = `order=${orderId}`;
       }
 
       syncNavBadges();
-      renderOrderConfirmation(orderRecord);
-      showToast(`Order ${orderId} placed successfully!`);
-      return orderRecord;
+      renderOrderConfirmation(displayOrder);
+      showToast(`Order ${orderId} saved cleanly!`);
+      return displayOrder;
+    } catch (err) {
+      const errMsg =
+        err && err.code === 'permission-denied'
+          ? 'Permission denied while saving order to your account. Please sign in again.'
+          : 'Unable to save your order to Cloud Firestore right now. Your shopping bag has not been cleared.';
+      if (els.checkoutFormError) {
+        els.checkoutFormError.textContent = errMsg;
+        els.checkoutFormError.hidden = false;
+      }
+      showToast(errMsg);
+      return null;
     } finally {
       state.isPlacingOrder = false;
       if (els.placeOrderBtn) {
         els.placeOrderBtn.disabled = false;
+        const latestSummary = calculateOrderSummary();
+        els.placeOrderBtn.textContent = `Place Order · ${formatINR(latestSummary.finalTotal)}`;
       }
     }
   }
@@ -853,7 +976,6 @@
         e.key === STORAGE_KEYS.CART ||
         e.key === STORAGE_KEYS.WISHLIST ||
         e.key === STORAGE_KEYS.PROMO ||
-        e.key === STORAGE_KEYS.ORDERS ||
         e.key === STORAGE_KEYS.USER
       ) {
         loadStateFromStorage();
@@ -866,6 +988,17 @@
       loadStateFromStorage();
       prefillLoggedInUser();
       renderPageView();
+      loadUserOrdersFromFirestore();
+    });
+
+    window.addEventListener('tantanoes:user-synced', () => {
+      loadStateFromStorage();
+      prefillLoggedInUser();
+      loadUserOrdersFromFirestore();
+    });
+
+    window.addEventListener('tantanoes:firebase-ready', () => {
+      loadUserOrdersFromFirestore();
     });
 
     window.addEventListener('hashchange', () => {
@@ -873,6 +1006,9 @@
       state.activeOrderId = hashId;
       loadStateFromStorage();
       renderPageView();
+      if (hashId && !findOrderById(hashId)) {
+        loadUserOrdersFromFirestore();
+      }
     });
   }
 
@@ -884,6 +1020,7 @@
     prefillLoggedInUser();
     renderPageView();
     bindEvents();
+    loadUserOrdersFromFirestore();
   }
 
   document.addEventListener('DOMContentLoaded', init);
